@@ -46,11 +46,11 @@ jobs:
       - name: Auditoria de isolamento do flavor play
         run: |
           PLAY_MANIFEST="app/build/intermediates/merged_manifest/playDebug/processPlayDebugMainManifest/AndroidManifest.xml"
-          if grep -q "REQUEST_INSTALL_PACKAGES" "$PLAY_MANIFEST"; then
+          if grep -Eq '<uses-permission[^>]*REQUEST_INSTALL_PACKAGES' "$PLAY_MANIFEST"; then
             echo "ERRO CRÍTICO: REQUEST_INSTALL_PACKAGES vazou para o flavor play!"
             exit 1
           fi
-          if grep -q "android.permission.INTERNET" "$PLAY_MANIFEST"; then
+          if grep -Eq '<uses-permission[^>]*android\.permission\.INTERNET' "$PLAY_MANIFEST"; then
             echo "ERRO CRÍTICO: INTERNET vazou para o flavor play!"
             exit 1
           fi

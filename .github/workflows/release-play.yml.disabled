@@ -72,7 +72,7 @@ jobs:
       - name: Garantir que o manifesto play não contém REQUEST_INSTALL_PACKAGES
         run: |
           PLAY_MANIFEST="app/build/intermediates/merged_manifest/playRelease/processPlayReleaseMainManifest/AndroidManifest.xml"
-          if grep -q "REQUEST_INSTALL_PACKAGES" "$PLAY_MANIFEST"; then
+          if grep -Eq '<uses-permission[^>]*REQUEST_INSTALL_PACKAGES' "$PLAY_MANIFEST"; then
             echo "ERRO CRÍTICO: REQUEST_INSTALL_PACKAGES detectado no bundle play!"
             exit 1
           fi

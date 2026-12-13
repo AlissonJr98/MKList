@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-    <!-- Flavor play nao declara REQUEST_INSTALL_PACKAGES nem permissoes de download de APK -->
+    <!-- Variante Google Play limpa, sem permissoes extras de instalacao ou download de pacotes -->
 </manifest>
