@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -77,6 +78,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -425,7 +427,10 @@ fun ListDetailScreen(
                     ) {
                         if (uiState.groupByCategory) {
                             uiState.groupedUnchecked.forEach { section ->
-                                item(key = "header_${section.category.storageKey}") {
+                                item(
+                                    key = "header_${section.category.storageKey}",
+                                    contentType = "category_header"
+                                ) {
                                     CategorySectionHeader(
                                         category = section.category,
                                         count = section.items.size,
@@ -434,7 +439,8 @@ fun ListDetailScreen(
                                 }
                                 items(
                                     items = section.items,
-                                    key = { "item_${it.id}" }
+                                    key = { "item_${it.id}" },
+                                    contentType = { "shopping_item" }
                                 ) { item ->
                                     SwipeableShoppingItemRow(
                                         item = item,
@@ -451,7 +457,8 @@ fun ListDetailScreen(
                         } else {
                             items(
                                 items = uiState.uncheckedItems,
-                                key = { "item_${it.id}" }
+                                key = { "item_${it.id}" },
+                                contentType = { "shopping_item" }
                             ) { item ->
                                 SwipeableShoppingItemRow(
                                     item = item,
@@ -467,7 +474,7 @@ fun ListDetailScreen(
                         }
 
                         if (uiState.checkedItems.isNotEmpty()) {
-                            item(key = "header_checked") {
+                            item(key = "header_checked", contentType = "checked_header") {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -481,7 +488,8 @@ fun ListDetailScreen(
                                             uiState.checkedItems.size
                                         ),
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.semantics { heading() }
                                     )
                                     TextButton(onClick = { showClearCheckedDialog = true }) {
                                         Text(text = stringResource(R.string.detail_clear_checked))
@@ -490,7 +498,8 @@ fun ListDetailScreen(
                             }
                             items(
                                 items = uiState.checkedItems,
-                                key = { "checked_${it.id}" }
+                                key = { "checked_${it.id}" },
+                                contentType = { "checked_item" }
                             ) { item ->
                                 SwipeableShoppingItemRow(
                                     item = item,
@@ -613,6 +622,7 @@ private fun CategorySectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { heading() }
             .padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -724,6 +734,7 @@ private fun ShoppingItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 56.dp)
                 .alpha(if (item.isChecked) 0.6f else 1f)
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
