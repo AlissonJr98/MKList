@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
@@ -33,9 +34,11 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.AlertDialog
@@ -90,10 +93,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.alissonjr98.mklist.R
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
+import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.ListTotals
 import io.github.alissonjr98.mklist.ui.components.EmptyState
 import io.github.alissonjr98.mklist.ui.components.Formatters
+import io.github.alissonjr98.mklist.ui.components.ItemThumbnail
 import io.github.alissonjr98.mklist.ui.components.accentColor
 import io.github.alissonjr98.mklist.ui.components.icon
 import io.github.alissonjr98.mklist.ui.components.labelRes
@@ -114,16 +119,22 @@ fun ListDetailScreen(
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val darkTheme = LocalIsDarkTheme.current
+    val scope = rememberCoroutineScope()
 
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var isReorderMode by rememberSaveable { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showEditorSheet by remember { mutableStateOf(false) }
+    var showCatalogSheet by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<ShoppingItem?>(null) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showClearCheckedDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    var showBudgetDialog by remember { mutableStateOf(false) }
+
+    val existingNormalizedNames = remember(uiState.allItems) {
+        uiState.allItems.map { TextNormalizer.normalizeItemName(it.name) }.toSet()
+    }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -131,6 +142,13 @@ fun ListDetailScreen(
                 ListDetailUiEvent.ItemSaved -> {
                     showEditorSheet = false
                     editingItem = null
+                }
+                is ListDetailUiEvent.QuickItemAdded -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        message = resources.getString(R.string.catalog_snackbar_added, event.itemName),
+                        duration = SnackbarDuration.Short
+                    )
                 }
                 is ListDetailUiEvent.ItemCheckedChanged -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
@@ -177,6 +195,25 @@ fun ListDetailScreen(
                 ListDetailUiEvent.ReminderCancelled -> {
                     snackbarHostState.showSnackbar(
                         resources.getString(R.string.reminder_snackbar_cancelled)
+                    )
+                }
+                is ListDetailUiEvent.BudgetNearLimit -> {
+                    snackbarHostState.showSnackbar(
+                        message = resources.getString(
+                            R.string.budget_alert_near_limit,
+                            event.percentUsed,
+                            Formatters.formatCurrencyCents(event.remainingCents)
+                        ),
+                        duration = SnackbarDuration.Long
+                    )
+                }
+                is ListDetailUiEvent.BudgetExceeded -> {
+                    snackbarHostState.showSnackbar(
+                        message = resources.getString(
+                            R.string.budget_alert_exceeded,
+                            Formatters.formatCurrencyCents(event.exceededByCents)
+                        ),
+                        duration = SnackbarDuration.Long
                     )
                 }
                 is ListDetailUiEvent.ShowError -> {
@@ -235,6 +272,12 @@ fun ListDetailScreen(
                             Text(stringResource(R.string.detail_reorder_done))
                         }
                     } else {
+                        IconButton(onClick = { showCatalogSheet = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Storefront,
+                                contentDescription = stringResource(R.string.catalog_open_cd)
+                            )
+                        }
                         IconButton(
                             onClick = {
                                 showSearchBar = !showSearchBar
@@ -244,15 +287,6 @@ fun ListDetailScreen(
                             Icon(
                                 imageVector = if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
                                 contentDescription = stringResource(R.string.detail_search_toggle)
-                            )
-                        }
-                        IconButton(onClick = { viewModel.toggleGroupByCategory() }) {
-                            Icon(
-                                imageVector = if (uiState.groupByCategory) Icons.Rounded.Category else Icons.Rounded.ViewAgenda,
-                                contentDescription = stringResource(
-                                    if (uiState.groupByCategory) R.string.detail_ungroup
-                                    else R.string.detail_group_by_category
-                                )
                             )
                         }
                         Box {
@@ -266,6 +300,34 @@ fun ListDetailScreen(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false }
                             ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.budget_menu_item)) },
+                                    leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showBudgetDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (uiState.groupByCategory) R.string.detail_ungroup
+                                                else R.string.detail_group_by_category
+                                            )
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (uiState.groupByCategory) Icons.Rounded.ViewAgenda else Icons.Rounded.Category,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        viewModel.toggleGroupByCategory()
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.detail_reorder_mode)) },
                                     leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = null) },
@@ -332,7 +394,7 @@ fun ListDetailScreen(
             }
         },
         floatingActionButton = {
-            if (!uiState.isLoading && !uiState.notFound) {
+            if (!uiState.isLoading && !uiState.notFound && !isReorderMode) {
                 ExtendedFloatingActionButton(
                     onClick = {
                         editingItem = null
@@ -373,6 +435,18 @@ fun ListDetailScreen(
                 )
             }
 
+            if (!uiState.isLoading && !uiState.notFound && !isReorderMode) {
+                BudgetSummaryCard(
+                    budgetCents = uiState.budgetCents,
+                    spentCents = uiState.budgetSpentCents,
+                    remainingCents = uiState.budgetRemainingCents,
+                    usageRatio = uiState.budgetUsageRatio,
+                    usesCheckedOnly = uiState.budgetUsesCheckedOnly,
+                    onToggleMode = { viewModel.toggleBudgetMode() },
+                    onEditBudget = { showBudgetDialog = true }
+                )
+            }
+
             when {
                 uiState.isLoading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -393,11 +467,8 @@ fun ListDetailScreen(
                         icon = Icons.Rounded.ShoppingCart,
                         title = stringResource(R.string.detail_empty_title),
                         subtitle = stringResource(R.string.detail_empty_subtitle),
-                        actionLabel = stringResource(R.string.detail_add_item),
-                        onActionClick = {
-                            editingItem = null
-                            showEditorSheet = true
-                        }
+                        actionLabel = stringResource(R.string.catalog_open_button),
+                        onActionClick = { showCatalogSheet = true }
                     )
                 }
                 uiState.uncheckedItems.isEmpty() && uiState.checkedItems.isEmpty() -> {
@@ -422,7 +493,7 @@ fun ListDetailScreen(
                         contentPadding = PaddingValues(
                             start = 12.dp,
                             end = 12.dp,
-                            top = 8.dp,
+                            top = 4.dp,
                             bottom = 96.dp
                         ),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -448,6 +519,7 @@ fun ListDetailScreen(
                                         item = item,
                                         darkTheme = darkTheme,
                                         onToggleChecked = { viewModel.toggleItemChecked(item) },
+                                        onAdjustQuantity = { delta -> viewModel.adjustItemQuantity(item, delta) },
                                         onEdit = {
                                             editingItem = item
                                             showEditorSheet = true
@@ -466,6 +538,7 @@ fun ListDetailScreen(
                                     item = item,
                                     darkTheme = darkTheme,
                                     onToggleChecked = { viewModel.toggleItemChecked(item) },
+                                    onAdjustQuantity = { delta -> viewModel.adjustItemQuantity(item, delta) },
                                     onEdit = {
                                         editingItem = item
                                         showEditorSheet = true
@@ -507,6 +580,7 @@ fun ListDetailScreen(
                                     item = item,
                                     darkTheme = darkTheme,
                                     onToggleChecked = { viewModel.toggleItemChecked(item) },
+                                    onAdjustQuantity = { delta -> viewModel.adjustItemQuantity(item, delta) },
                                     onEdit = {
                                         editingItem = item
                                         showEditorSheet = true
@@ -525,13 +599,15 @@ fun ListDetailScreen(
         ItemEditorBottomSheet(
             editingItem = editingItem,
             suggestions = uiState.autocompleteSuggestions,
+            catalogSuggestions = uiState.catalogSuggestions,
+            priceComparison = uiState.editorPriceComparison,
             onNameQueryChange = { viewModel.onAutocompleteQueryChange(it) },
             onDismiss = {
                 showEditorSheet = false
                 editingItem = null
                 viewModel.onAutocompleteQueryChange("")
             },
-            onSave = { itemId, name, qty, unit, category, priceCents, note, isChecked, sortOrder ->
+            onSave = { itemId, name, qty, unit, category, priceCents, note, photoPath, isChecked, sortOrder ->
                 viewModel.saveItem(
                     itemId = itemId,
                     rawName = name,
@@ -540,10 +616,42 @@ fun ListDetailScreen(
                     category = category,
                     estimatedPriceCents = priceCents,
                     rawNote = note,
+                    photoPath = photoPath,
                     isChecked = isChecked,
                     sortOrder = sortOrder
                 )
             }
+        )
+    }
+
+    if (showCatalogSheet) {
+        CatalogQuickAddBottomSheet(
+            existingItemNormalizedNames = existingNormalizedNames,
+            onSelectProduct = { product, localizedName ->
+                viewModel.quickAddFromCatalog(product, localizedName)
+            },
+            onDismiss = { showCatalogSheet = false }
+        )
+    }
+
+    uiState.pendingPricePopup?.let { popup ->
+        PriceComparisonPopupDialog(
+            popup = popup,
+            onConfirm = { newPriceCents ->
+                viewModel.confirmQuickAddWithPrice(newPriceCents)
+            },
+            onDismiss = { viewModel.dismissPricePopup() }
+        )
+    }
+
+    if (showBudgetDialog) {
+        BudgetEditorDialog(
+            currentBudgetCents = uiState.budgetCents,
+            onSave = { newBudget ->
+                viewModel.updateBudget(newBudget)
+                showBudgetDialog = false
+            },
+            onDismiss = { showBudgetDialog = false }
         )
     }
 
@@ -650,6 +758,7 @@ private fun SwipeableShoppingItemRow(
     item: ShoppingItem,
     darkTheme: Boolean,
     onToggleChecked: () -> Unit,
+    onAdjustQuantity: (Double) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -684,7 +793,7 @@ private fun SwipeableShoppingItemRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(bgColor)
                     .padding(horizontal = 20.dp),
                 contentAlignment = alignment
@@ -709,6 +818,7 @@ private fun SwipeableShoppingItemRow(
             item = item,
             darkTheme = darkTheme,
             onToggleChecked = onToggleChecked,
+            onAdjustQuantity = onAdjustQuantity,
             onEdit = onEdit
         )
     }
@@ -719,26 +829,26 @@ private fun ShoppingItemCard(
     item: ShoppingItem,
     darkTheme: Boolean,
     onToggleChecked: () -> Unit,
+    onAdjustQuantity: (Double) -> Unit,
     onEdit: () -> Unit
 ) {
     val checkCd = stringResource(R.string.detail_checkbox_cd, item.name)
     val subtotal = item.subtotalCents()
-    val categoryColor = item.category.accentColor(darkTheme)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onEdit),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .alpha(if (item.isChecked) 0.6f else 1f)
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .heightIn(min = 64.dp)
+                .alpha(if (item.isChecked) 0.58f else 1f)
+                .padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -747,12 +857,21 @@ private fun ShoppingItemCard(
                 modifier = Modifier.semantics { contentDescription = checkCd }
             )
 
-            Spacer(modifier = Modifier.width(4.dp))
+            ItemThumbnail(
+                itemName = item.name,
+                category = item.category,
+                photoPath = item.photoPath,
+                darkTheme = darkTheme,
+                size = 42.dp
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                     textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -763,40 +882,54 @@ private fun ShoppingItemCard(
                 ) {
                     Text(
                         text = "${Formatters.formatQuantity(item.quantity)} ${stringResource(item.unit.shortLabelRes)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Icon(
-                        imageVector = item.category.icon,
-                        contentDescription = null,
-                        tint = categoryColor,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = stringResource(item.category.labelRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (subtotal != null) {
+                        Text(
+                            text = "• ${Formatters.formatCurrencyCents(subtotal)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
                 if (item.note.isNotBlank()) {
                     Text(
                         text = item.note,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            if (subtotal != null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = Formatters.formatCurrencyCents(subtotal),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
+            // Steppers rapidos - / + direto no card (para ajustar quantidade no corredor sem abrir editor!)
+            if (!item.isChecked) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { onAdjustQuantity(-1.0) },
+                        enabled = item.quantity > 1.0,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Remove,
+                            contentDescription = stringResource(R.string.item_editor_decrease_qty),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = { onAdjustQuantity(1.0) },
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.item_editor_increase_qty),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
         }
     }

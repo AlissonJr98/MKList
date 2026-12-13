@@ -7,6 +7,7 @@ data class ItemHistoryEntry(
     val lastCategory: ItemCategory,
     val lastUnit: ItemUnit,
     val lastPriceCents: Long?,
+    val photoPath: String? = null,
     val usageCount: Int,
     val lastUsedEpochMs: Long
 )

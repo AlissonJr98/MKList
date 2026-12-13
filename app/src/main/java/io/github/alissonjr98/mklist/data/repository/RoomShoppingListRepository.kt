@@ -2,10 +2,12 @@ package io.github.alissonjr98.mklist.data.repository
 
 import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
 import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.PriceHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
 import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PriceHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
@@ -30,6 +32,7 @@ class RoomShoppingListRepository @Inject constructor(
     private val itemDao: ShoppingItemDao,
     private val itemHistoryDao: ItemHistoryDao,
     private val purchaseHistoryDao: PurchaseHistoryDao,
+    private val priceHistoryDao: PriceHistoryDao,
     private val transactionRunner: TransactionRunner,
     private val timeProvider: TimeProvider
 ) : ShoppingListRepository {
@@ -109,6 +112,14 @@ class RoomShoppingListRepository @Inject constructor(
         )
     }
 
+    override suspend fun updateBudget(listId: Long, budgetCents: Long?) {
+        listDao.updateBudget(
+            listId = listId,
+            budgetCents = budgetCents,
+            updatedAt = timeProvider.nowEpochMs()
+        )
+    }
+
     override suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?) {
         listDao.updateReminder(
             listId = listId,
@@ -166,6 +177,15 @@ class RoomShoppingListRepository @Inject constructor(
             nowEpochMs = now,
             incrementUsage = isNew
         )
+        if (item.estimatedPriceCents != null && item.estimatedPriceCents > 0L) {
+            val listName = listDao.getById(item.listId)?.name.orEmpty()
+            recordPriceSnapshot(
+                displayName = sanitizedName,
+                priceCents = item.estimatedPriceCents,
+                listName = listName,
+                nowEpochMs = now
+            )
+        }
         listDao.touchUpdatedAt(item.listId, now)
         savedId
     }
@@ -175,6 +195,14 @@ class RoomShoppingListRepository @Inject constructor(
             val now = timeProvider.nowEpochMs()
             val item = itemDao.getById(itemId) ?: return@runInTransaction
             itemDao.setChecked(itemId = itemId, checked = checked, updatedAt = now)
+            listDao.touchUpdatedAt(item.listId, now)
+        }
+
+    override suspend fun updateItemQuantity(itemId: Long, quantity: Double) =
+        transactionRunner.runInTransaction {
+            val now = timeProvider.nowEpochMs()
+            val item = itemDao.getById(itemId) ?: return@runInTransaction
+            itemDao.updateQuantity(itemId = itemId, quantity = quantity, updatedAt = now)
             listDao.touchUpdatedAt(item.listId, now)
         }
 
@@ -297,6 +325,7 @@ class RoomShoppingListRepository @Inject constructor(
                     lastCategory = item.category,
                     lastUnit = item.unit,
                     lastPriceCents = item.estimatedPriceCents,
+                    photoPath = item.photoPath,
                     usageCount = 1,
                     lastUsedEpochMs = nowEpochMs
                 )
@@ -308,10 +337,43 @@ class RoomShoppingListRepository @Inject constructor(
                     lastCategory = item.category,
                     lastUnit = item.unit,
                     lastPriceCents = item.estimatedPriceCents ?: existing.lastPriceCents,
+                    photoPath = item.photoPath ?: existing.photoPath,
                     usageCount = if (incrementUsage) existing.usageCount + 1 else existing.usageCount,
                     lastUsedEpochMs = nowEpochMs
                 )
             )
         }
+    }
+
+    private suspend fun recordPriceSnapshot(
+        displayName: String,
+        priceCents: Long,
+        listName: String,
+        nowEpochMs: Long
+    ) {
+        val normalized = TextNormalizer.normalizeItemName(displayName)
+        if (normalized.isEmpty() || priceCents <= 0L) return
+
+        val latest = priceHistoryDao.getLatestForItem(normalized)
+        val samePriceRecently = latest != null &&
+            latest.priceCents == priceCents &&
+            latest.listName == listName &&
+            (nowEpochMs - latest.recordedAtEpochMs) < DUPLICATE_PRICE_WINDOW_MS
+
+        if (!samePriceRecently) {
+            priceHistoryDao.insert(
+                PriceHistoryEntity(
+                    normalizedName = normalized,
+                    displayName = displayName,
+                    priceCents = priceCents,
+                    listName = listName,
+                    recordedAtEpochMs = nowEpochMs
+                )
+            )
+        }
+    }
+
+    companion object {
+        private const val DUPLICATE_PRICE_WINDOW_MS = 60L * 60L * 1000L // 1 hora
     }
 }

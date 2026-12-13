@@ -11,6 +11,7 @@ data class ShoppingItem(
     val category: ItemCategory = ItemCategory.OTHER,
     val estimatedPriceCents: Long? = null,
     val note: String = "",
+    val photoPath: String? = null,
     val isChecked: Boolean = false,
     val sortOrder: Int = 0,
     val createdAtEpochMs: Long = 0L,

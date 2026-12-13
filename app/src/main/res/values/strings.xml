@@ -189,10 +189,54 @@
     <string name="settings_backup_error_empty">O arquivo de backup não contém nenhuma lista.</string>
     <string name="settings_backup_error_io">Não foi possível ler ou gravar o arquivo selecionado.</string>
     <string name="settings_section_updates">Atualizações</string>
-    <string name="settings_update_channel_info">Canal ativo: %1$s</string>
     <string name="settings_section_about">Sobre o MKlist</string>
-    <string name="settings_version_info">Versão %1$s (código %2$d) • Variante %3$s</string>
+    <string name="settings_version_info_clean">Versão %1$s (build %2$d)</string>
     <string name="settings_privacy_policy">Política de Privacidade</string>
+
+    <!-- Modo Orcamento (v1.1.0) -->
+    <string name="budget_menu_item">Orçamento da compra</string>
+    <string name="budget_set_action">Definir orçamento</string>
+    <string name="budget_header_label">Orçamento: %1$s</string>
+    <string name="budget_remaining_label">Restam %1$s</string>
+    <string name="budget_exceeded_label">Passou %1$s</string>
+    <string name="budget_spent_label">Gasto: %1$s</string>
+    <string name="budget_mode_list">Lista</string>
+    <string name="budget_mode_cart">Carrinho</string>
+    <string name="budget_edit_cd">Editar orçamento</string>
+    <string name="budget_status_near_limit">Quase no limite (%1$d%%)</string>
+    <string name="budget_status_exceeded">Ultrapassou (%1$d%%)</string>
+    <string name="budget_dialog_title">Modo Orçamento</string>
+    <string name="budget_dialog_description">Informe o valor máximo que você pretende gastar nesta compra. O MKlist vai descontando automaticamente e te avisa quando chegar perto do limite.</string>
+    <string name="budget_input_label">Limite de gasto</string>
+    <string name="budget_remove_action">Remover limite</string>
+    <string name="budget_alert_near_limit">Atenção: você já atingiu %1$d%% do orçamento! Restam %2$s.</string>
+    <string name="budget_alert_exceeded">Orçamento ultrapassado em %1$s!</string>
+
+    <!-- Comparador de Precos (v1.1.0) -->
+    <string name="price_compare_previous_header">Mesmo item de compra anterior</string>
+    <string name="price_compare_last_detail">Em %1$s você pagou %2$s</string>
+    <string name="price_compare_lowest_detail">Menor preço já registrado: %1$s</string>
+    <string name="price_compare_went_up">Subiu %1$s (+%2$s%%)</string>
+    <string name="price_compare_went_down">Baixou %1$s (-%2$s%%)</string>
+    <string name="price_compare_same">Mesmo preço da compra anterior</string>
+    <string name="price_compare_use_last">Usar %1$s</string>
+    <string name="price_popup_title">Comparar preço anterior</string>
+    <string name="price_popup_today_label">Valor hoje (opcional)</string>
+    <string name="price_popup_confirm_add">Adicionar à lista</string>
+
+    <!-- Catalogo Pronto e Fotos (v1.1.0) -->
+    <string name="catalog_open_cd">Abrir catálogo de produtos</string>
+    <string name="catalog_open_button">Escolher do catálogo</string>
+    <string name="catalog_title">Catálogo de produtos</string>
+    <string name="catalog_subtitle">Toque nos produtos para adicionar rapidamente sem precisar digitar.</string>
+    <string name="catalog_search_hint">Buscar produto (ex.: arroz, leite, café)…</string>
+    <string name="catalog_all_categories">Todos</string>
+    <string name="catalog_snackbar_added">"%1$s" adicionado à lista</string>
+    <string name="item_editor_catalog_suggestions_label">Do catálogo de produtos</string>
+    <string name="item_editor_add_photo">Adicionar foto</string>
+    <string name="item_editor_change_photo">Trocar foto</string>
+    <string name="item_editor_remove_photo">Remover foto</string>
+
     <!-- Lembretes e Notificacoes (Etapa 8) -->
     <string name="reminder_channel_name">Lembretes de compras</string>
     <string name="reminder_channel_description">Notificações agendadas para lembrar das suas listas de compras.</string>
@@ -212,37 +256,33 @@
     <string name="reminder_snackbar_cancelled">Lembrete removido</string>
     <string name="reminder_permission_denied">Permissão de notificação negada. Ative nas configurações do sistema para receber lembretes.</string>
 
-    <!-- Atualizador automatico (Etapa 11) -->
+    <!-- Atualizacao automatica limpa (sem mencao tecnica ao Git) -->
     <string name="updater_check_button">Verificar atualizações</string>
     <string name="updater_checking">Verificando…</string>
-    <string name="updater_up_to_date">Você já está usando a versão mais recente do MKlist.</string>
+    <string name="updater_up_to_date">Seu MKlist já está na versão mais recente.</string>
     <string name="updater_wifi_only_title">Baixar apenas no Wi-Fi</string>
-    <string name="updater_wifi_only_subtitle">Evita usar dados móveis ao baixar uma nova versão</string>
-    <string name="updater_available_title">Nova versão disponível (%1$s)</string>
-    <string name="updater_default_changelog">Melhorias gerais e correções de estabilidade.</string>
-    <string name="updater_action_update">Atualizar</string>
+    <string name="updater_wifi_only_subtitle">Evita usar dados móveis ao atualizar o aplicativo</string>
+    <string name="updater_available_title">Atualização disponível (%1$s)</string>
+    <string name="updater_default_changelog">Novas melhorias, correções e recursos para suas compras.</string>
+    <string name="updater_action_update">Atualizar agora</string>
     <string name="updater_action_later">Depois</string>
     <string name="updater_action_ignore">Ignorar</string>
-    <string name="updater_action_install">Instalar agora</string>
-    <string name="updater_downloading_title">Baixando MKlist %1$s…</string>
-    <string name="updater_verifying_title">Verificando integridade</string>
-    <string name="updater_verifying_desc">Conferindo a assinatura SHA-256 do arquivo baixado antes da instalação…</string>
-    <string name="updater_permission_title">Permitir instalação pelo MKlist</string>
-    <string name="updater_permission_message">Para instalar atualizações diretamente do GitHub Releases, o Android pede que você ative "Permitir desta fonte" para o MKlist. Depois de ativar, volte e toque em Instalar.</string>
-    <string name="updater_permission_action">Abrir configurações</string>
-    <string name="updater_ready_title">Atualização %1$s verificada!</string>
-    <string name="updater_ready_message">A integridade SHA-256 foi confirmada. Toque em "Instalar agora" para concluir a atualização.</string>
-    <string name="updater_play_protect_note">Aviso: em apps instalados fora da Google Play, o Play Protect pode exibir um alerta padrão. O MKlist confere o hash SHA-256 oficial da release antes de instalar.</string>
+    <string name="updater_action_install">Concluir atualização</string>
+    <string name="updater_downloading_title">Atualizando MKlist (%1$s)…</string>
+    <string name="updater_verifying_title">Preparando atualização</string>
+    <string name="updater_verifying_desc">Verificando a segurança da atualização antes de aplicar…</string>
+    <string name="updater_permission_title">Autorizar atualização automática</string>
+    <string name="updater_permission_message">Para o MKlist atualizar diretamente, ative "Permitir desta fonte" na próxima tela e volte. A atualização continuará automaticamente.</string>
+    <string name="updater_permission_action">Autorizar agora</string>
+    <string name="updater_ready_title">Atualização pronta!</string>
+    <string name="updater_ready_message">Toque abaixo para concluir a atualização do MKlist.</string>
     <string name="updater_error_no_internet">Sem conexão com a internet. Tente novamente mais tarde.</string>
-    <string name="updater_error_rate_limited">Limite temporário da API do GitHub atingido. Aguarde alguns minutos e tente novamente.</string>
-    <string name="updater_error_no_release">Nenhuma versão publicada encontrada ainda no repositório.</string>
-    <string name="updater_error_missing_assets">A release encontrada não contém o APK ou o arquivo .sha256 de verificação.</string>
-    <string name="updater_error_storage">Espaço insuficiente no aparelho para baixar a atualização.</string>
-    <string name="updater_error_wifi_required">Conecte-se a uma rede Wi-Fi ou desative a opção "Baixar apenas no Wi-Fi".</string>
-    <string name="updater_error_checksum">Falha na verificação SHA-256! O arquivo foi descartado por segurança.</string>
-    <string name="updater_error_cancelled">Download cancelado.</string>
+    <string name="updater_error_rate_limited">Muitas verificações recentes. Aguarde alguns minutos e tente novamente.</string>
+    <string name="updater_error_no_release">Nenhuma atualização disponível no momento.</string>
+    <string name="updater_error_missing_assets">A atualização ainda está sendo preparada. Tente novamente em instantes.</string>
+    <string name="updater_error_storage">Espaço insuficiente no aparelho para atualizar o app.</string>
+    <string name="updater_error_wifi_required">Conecte-se a uma rede Wi-Fi ou desative "Baixar apenas no Wi-Fi".</string>
+    <string name="updater_error_checksum">Não foi possível validar a segurança da atualização. Tente novamente.</string>
+    <string name="updater_error_cancelled">Atualização cancelada.</string>
     <string name="updater_error_unknown">Não foi possível concluir a atualização. Tente novamente.</string>
-
-    <string name="setup_updater_github">GitHub Releases</string>
-    <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>

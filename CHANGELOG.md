@@ -4,7 +4,18 @@ Todas as mudanças relevantes do **MKlist** serão documentadas neste arquivo.
 
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
-## [0.1.0] - 2026-12-12
+## [1.1.0] - 2026-12-13
+### Adicionado
+- **Logo oficial MKList** aplicada como ícone adaptativo (`mdpi` a `xxxhdpi`), monocromático (Android 13+), legado (Android 7) e artes atualizadas da Play Store.
+- **Nova identidade visual** em Material 3 (Azul-Marinho `#0D1323` + Ciano Elétrico + Índigo) alinhada à logo.
+- **Modo Orçamento por lista:** defina um limite de gastos, acompanhe o saldo restante em tempo real com barra colorida (verde/âmbar/vermelho), alertas ao atingir 80% e ao ultrapassar 100%, e alternância entre *Lista total* e *No carrinho*.
+- **Comparador de Preços entre compras:** tabela `price_history` (migração segura Room `v1 → v2`), card comparativo ao vivo no editor e pop-up ao escolher um item já comprado mostrando data, preço anterior, menor preço registrado e variação em reais e porcentagem.
+- **Catálogo pronto de produtos (~96 itens de supermercado)** com avatares ilustrados, busca sem acento e adição em 1 toque, além de **fotos personalizadas por item** via Android Photo Picker (zero permissão de galeria).
+- **Steppers rápidos `-` / `+`** direto nos cards dos itens para ajustar quantidades no corredor sem abrir o editor.
+### Melhorado
+- **Atualização automática mais limpa e fluida:** removidas referências técnicas ao Git/GitHub da interface, verificação imediata ao abrir o app (janela de 5 min), instalação disparada automaticamente ao fim do download e retomada automática após liberar permissão.
+
+## [1.0.0] - 2026-12-12
 ### Adicionado
 - Estrutura completa MVVM + Clean simplificada em Kotlin, Jetpack Compose e Material 3 (`minSdk = 24`, `targetSdk = 36`, `compileSdk = 37`).
 - Banco local Room com 5 tabelas, chaves estrangeiras, índices, schema exportado (`exportSchema = true`) e DataStore de preferências.

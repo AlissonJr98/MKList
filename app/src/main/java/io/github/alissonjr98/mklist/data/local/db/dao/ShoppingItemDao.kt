@@ -44,6 +44,9 @@ interface ShoppingItemDao {
     @Query("UPDATE shopping_items SET is_checked = :checked, updated_at_epoch_ms = :updatedAt WHERE id = :itemId")
     suspend fun setChecked(itemId: Long, checked: Boolean, updatedAt: Long)
 
+    @Query("UPDATE shopping_items SET quantity = :quantity, updated_at_epoch_ms = :updatedAt WHERE id = :itemId")
+    suspend fun updateQuantity(itemId: Long, quantity: Double, updatedAt: Long)
+
     @Query("UPDATE shopping_items SET sort_order = :sortOrder, updated_at_epoch_ms = :updatedAt WHERE id = :itemId AND list_id = :listId")
     suspend fun updateSortOrder(listId: Long, itemId: Long, sortOrder: Int, updatedAt: Long)
 

@@ -4,10 +4,12 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.PriceHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
 import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PriceHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingItemEntity
@@ -19,9 +21,10 @@ import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
         ShoppingItemEntity::class,
         ItemHistoryEntity::class,
         PurchaseHistoryEntity::class,
-        PurchaseHistoryItemEntity::class
+        PurchaseHistoryItemEntity::class,
+        PriceHistoryEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(MKListTypeConverters::class)
@@ -30,6 +33,7 @@ abstract class MKListDatabase : RoomDatabase() {
     abstract fun shoppingItemDao(): ShoppingItemDao
     abstract fun itemHistoryDao(): ItemHistoryDao
     abstract fun purchaseHistoryDao(): PurchaseHistoryDao
+    abstract fun priceHistoryDao(): PriceHistoryDao
 
     companion object {
         const val DATABASE_NAME = "mklist_database"

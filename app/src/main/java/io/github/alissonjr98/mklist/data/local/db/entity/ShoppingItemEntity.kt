@@ -49,6 +49,9 @@ data class ShoppingItemEntity(
     @ColumnInfo(name = "note")
     val note: String = "",
 
+    @ColumnInfo(name = "photo_path")
+    val photoPath: String? = null,
+
     @ColumnInfo(name = "is_checked")
     val isChecked: Boolean = false,
 

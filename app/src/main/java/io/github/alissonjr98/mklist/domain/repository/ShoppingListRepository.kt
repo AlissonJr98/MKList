@@ -13,6 +13,7 @@ interface ShoppingListRepository {
     suspend fun renameList(listId: Long, newName: String)
     suspend fun duplicateList(listId: Long, newName: String): Long
     suspend fun setArchived(listId: Long, archived: Boolean)
+    suspend fun updateBudget(listId: Long, budgetCents: Long?)
     suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?)
     suspend fun deleteList(listId: Long)
 
@@ -20,6 +21,7 @@ interface ShoppingListRepository {
     suspend fun getItemById(itemId: Long): ShoppingItem?
     suspend fun upsertItem(item: ShoppingItem): Long
     suspend fun setItemChecked(itemId: Long, checked: Boolean)
+    suspend fun updateItemQuantity(itemId: Long, quantity: Double)
     suspend fun deleteItem(itemId: Long)
     suspend fun restoreItem(item: ShoppingItem): Long
     suspend fun reorderItems(listId: Long, orderedItemIds: List<Long>)

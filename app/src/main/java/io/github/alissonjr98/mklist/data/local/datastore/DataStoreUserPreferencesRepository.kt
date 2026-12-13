@@ -33,7 +33,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         .map { prefs ->
             UserPreferences(
                 themeMode = ThemeMode.fromStorageKey(prefs[Keys.THEME_MODE]),
-                dynamicColorsEnabled = prefs[Keys.DYNAMIC_COLORS] ?: true,
+                dynamicColorsEnabled = prefs[Keys.DYNAMIC_COLORS] ?: false,
                 language = AppLanguage.fromStorageKey(prefs[Keys.APP_LANGUAGE]),
                 onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
                 groupByCategory = prefs[Keys.GROUP_BY_CATEGORY] ?: true

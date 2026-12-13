@@ -2,10 +2,12 @@ package io.github.alissonjr98.mklist.data.repository
 
 import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
 import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.PriceHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
 import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PriceHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryWithItems
@@ -33,6 +35,7 @@ class RoomShoppingListRepositoryTest {
     private lateinit var itemDao: FakeShoppingItemDao
     private lateinit var itemHistoryDao: FakeItemHistoryDao
     private lateinit var purchaseHistoryDao: FakePurchaseHistoryDao
+    private lateinit var priceHistoryDao: FakePriceHistoryDao
     private lateinit var repository: RoomShoppingListRepository
     private var fakeClockMs = 10_000L
 
@@ -42,6 +45,7 @@ class RoomShoppingListRepositoryTest {
         itemDao = FakeShoppingItemDao(listDao)
         itemHistoryDao = FakeItemHistoryDao()
         purchaseHistoryDao = FakePurchaseHistoryDao()
+        priceHistoryDao = FakePriceHistoryDao()
 
         val immediateTransactionRunner = object : TransactionRunner {
             override suspend fun <T> runInTransaction(block: suspend () -> T): T = block()
@@ -55,6 +59,7 @@ class RoomShoppingListRepositoryTest {
             itemDao = itemDao,
             itemHistoryDao = itemHistoryDao,
             purchaseHistoryDao = purchaseHistoryDao,
+            priceHistoryDao = priceHistoryDao,
             transactionRunner = immediateTransactionRunner,
             timeProvider = fakeTimeProvider
         )
@@ -203,6 +208,12 @@ private class FakeShoppingListDao : ShoppingListDao {
         }
     }
 
+    override suspend fun updateBudget(listId: Long, budgetCents: Long?, updatedAt: Long) {
+        lists.value = lists.value.map {
+            if (it.id == listId) it.copy(budgetCents = budgetCents, updatedAtEpochMs = updatedAt) else it
+        }
+    }
+
     override suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?, updatedAt: Long) {
         lists.value = lists.value.map {
             if (it.id == listId) it.copy(reminderAtEpochMs = reminderAtEpochMs, updatedAtEpochMs = updatedAt) else it
@@ -266,6 +277,12 @@ private class FakeShoppingItemDao(listDao: FakeShoppingListDao) : ShoppingItemDa
     override suspend fun setChecked(itemId: Long, checked: Boolean, updatedAt: Long) {
         items.value = items.value.map {
             if (it.id == itemId) it.copy(isChecked = checked, updatedAtEpochMs = updatedAt) else it
+        }
+    }
+
+    override suspend fun updateQuantity(itemId: Long, quantity: Double, updatedAt: Long) {
+        items.value = items.value.map {
+            if (it.id == itemId) it.copy(quantity = quantity, updatedAtEpochMs = updatedAt) else it
         }
     }
 
@@ -349,4 +366,25 @@ private class FakePurchaseHistoryDao : PurchaseHistoryDao {
         purchases.value = purchases.value.filterNot { it.id == purchaseId }
         purchaseItems.value = purchaseItems.value.filterNot { it.purchaseId == purchaseId }
     }
+}
+
+private class FakePriceHistoryDao : PriceHistoryDao {
+    private var nextId = 1L
+    private val entries = MutableStateFlow<List<PriceHistoryEntity>>(emptyList())
+
+    override suspend fun insert(entity: PriceHistoryEntity): Long {
+        val id = if (entity.id == 0L) nextId++ else entity.id
+        entries.value = entries.value + entity.copy(id = id)
+        return id
+    }
+
+    override suspend fun getByNormalizedName(normalizedName: String): List<PriceHistoryEntity> =
+        entries.value.filter { it.normalizedName == normalizedName }
+            .sortedByDescending { it.recordedAtEpochMs }
+
+    override suspend fun getLatestForItem(normalizedName: String): PriceHistoryEntity? =
+        getByNormalizedName(normalizedName).firstOrNull()
+
+    override fun observeAll(): Flow<List<PriceHistoryEntity>> =
+        entries.map { all -> all.sortedByDescending { it.recordedAtEpochMs } }
 }

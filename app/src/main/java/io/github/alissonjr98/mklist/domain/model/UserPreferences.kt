@@ -24,7 +24,7 @@ enum class AppLanguage(val storageKey: String, val languageTag: String?) {
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColorsEnabled: Boolean = true,
+    val dynamicColorsEnabled: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val onboardingCompleted: Boolean = false,
     val groupByCategory: Boolean = true

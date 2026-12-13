@@ -189,10 +189,54 @@
     <string name="settings_backup_error_empty">The backup file contains no lists.</string>
     <string name="settings_backup_error_io">Could not read or write the selected file.</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="settings_update_channel_info">Active channel: %1$s</string>
     <string name="settings_section_about">About MKlist</string>
-    <string name="settings_version_info">Version %1$s (code %2$d) • %3$s flavor</string>
+    <string name="settings_version_info_clean">Version %1$s (build %2$d)</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
+
+    <!-- Budget Mode (v1.1.0) -->
+    <string name="budget_menu_item">Shopping budget</string>
+    <string name="budget_set_action">Set budget</string>
+    <string name="budget_header_label">Budget: %1$s</string>
+    <string name="budget_remaining_label">%1$s left</string>
+    <string name="budget_exceeded_label">Over by %1$s</string>
+    <string name="budget_spent_label">Spent: %1$s</string>
+    <string name="budget_mode_list">List</string>
+    <string name="budget_mode_cart">Cart</string>
+    <string name="budget_edit_cd">Edit budget</string>
+    <string name="budget_status_near_limit">Near limit (%1$d%%)</string>
+    <string name="budget_status_exceeded">Exceeded (%1$d%%)</string>
+    <string name="budget_dialog_title">Budget Mode</string>
+    <string name="budget_dialog_description">Set the maximum amount you want to spend on this trip. MKlist tracks your remaining balance and warns you when you get close.</string>
+    <string name="budget_input_label">Spending limit</string>
+    <string name="budget_remove_action">Remove limit</string>
+    <string name="budget_alert_near_limit">Heads up: you reached %1$d%% of your budget! %2$s remaining.</string>
+    <string name="budget_alert_exceeded">Budget exceeded by %1$s!</string>
+
+    <!-- Price Comparison (v1.1.0) -->
+    <string name="price_compare_previous_header">Bought before</string>
+    <string name="price_compare_last_detail">On %1$s you paid %2$s</string>
+    <string name="price_compare_lowest_detail">Lowest recorded price: %1$s</string>
+    <string name="price_compare_went_up">Up %1$s (+%2$s%%)</string>
+    <string name="price_compare_went_down">Down %1$s (-%2$s%%)</string>
+    <string name="price_compare_same">Same price as last trip</string>
+    <string name="price_compare_use_last">Use %1$s</string>
+    <string name="price_popup_title">Compare previous price</string>
+    <string name="price_popup_today_label">Price today (optional)</string>
+    <string name="price_popup_confirm_add">Add to list</string>
+
+    <!-- Product Catalog & Photos (v1.1.0) -->
+    <string name="catalog_open_cd">Open product catalog</string>
+    <string name="catalog_open_button">Pick from catalog</string>
+    <string name="catalog_title">Product catalog</string>
+    <string name="catalog_subtitle">Tap products to add them quickly without typing.</string>
+    <string name="catalog_search_hint">Search product (e.g., rice, milk, coffee)…</string>
+    <string name="catalog_all_categories">All</string>
+    <string name="catalog_snackbar_added">"%1$s" added to list</string>
+    <string name="item_editor_catalog_suggestions_label">From product catalog</string>
+    <string name="item_editor_add_photo">Add photo</string>
+    <string name="item_editor_change_photo">Change photo</string>
+    <string name="item_editor_remove_photo">Remove photo</string>
+
     <!-- Reminders & Notifications (Stage 8) -->
     <string name="reminder_channel_name">Shopping reminders</string>
     <string name="reminder_channel_description">Scheduled notifications to remind you about your shopping lists.</string>
@@ -212,37 +256,33 @@
     <string name="reminder_snackbar_cancelled">Reminder removed</string>
     <string name="reminder_permission_denied">Notification permission denied. Enable it in system settings to receive reminders.</string>
 
-    <!-- Auto-updater (Stage 11) -->
+    <!-- Clean Auto-updater (no Git jargon) -->
     <string name="updater_check_button">Check for updates</string>
     <string name="updater_checking">Checking…</string>
-    <string name="updater_up_to_date">You are already using the latest version of MKlist.</string>
+    <string name="updater_up_to_date">Your MKlist is already up to date.</string>
     <string name="updater_wifi_only_title">Download on Wi-Fi only</string>
-    <string name="updater_wifi_only_subtitle">Avoids using mobile data when downloading a new release</string>
-    <string name="updater_available_title">New version available (%1$s)</string>
-    <string name="updater_default_changelog">General improvements and stability fixes.</string>
-    <string name="updater_action_update">Update</string>
+    <string name="updater_wifi_only_subtitle">Avoids using mobile data when updating the app</string>
+    <string name="updater_available_title">Update available (%1$s)</string>
+    <string name="updater_default_changelog">New features, improvements, and stability fixes.</string>
+    <string name="updater_action_update">Update now</string>
     <string name="updater_action_later">Later</string>
     <string name="updater_action_ignore">Ignore</string>
-    <string name="updater_action_install">Install now</string>
-    <string name="updater_downloading_title">Downloading MKlist %1$s…</string>
-    <string name="updater_verifying_title">Verifying integrity</string>
-    <string name="updater_verifying_desc">Checking the SHA-256 checksum of the downloaded APK before installing…</string>
-    <string name="updater_permission_title">Allow installs from MKlist</string>
-    <string name="updater_permission_message">To install updates directly from GitHub Releases, Android requires enabling "Allow from this source" for MKlist. Once enabled, return and tap Install.</string>
-    <string name="updater_permission_action">Open settings</string>
-    <string name="updater_ready_title">Update %1$s verified!</string>
-    <string name="updater_ready_message">The SHA-256 checksum matched. Tap "Install now" to finish updating.</string>
-    <string name="updater_play_protect_note">Note: For apps installed outside Google Play, Play Protect may show a standard warning. MKlist verifies the official release SHA-256 hash before installing.</string>
+    <string name="updater_action_install">Finish update</string>
+    <string name="updater_downloading_title">Updating MKlist (%1$s)…</string>
+    <string name="updater_verifying_title">Preparing update</string>
+    <string name="updater_verifying_desc">Checking update security before applying…</string>
+    <string name="updater_permission_title">Allow automatic updates</string>
+    <string name="updater_permission_message">To let MKlist update directly, enable "Allow from this source" on the next screen and return. The update will resume automatically.</string>
+    <string name="updater_permission_action">Allow now</string>
+    <string name="updater_ready_title">Update ready!</string>
+    <string name="updater_ready_message">Tap below to finish updating MKlist.</string>
     <string name="updater_error_no_internet">No internet connection. Please try again later.</string>
-    <string name="updater_error_rate_limited">GitHub API rate limit reached. Please wait a few minutes and try again.</string>
-    <string name="updater_error_no_release">No published release was found in the repository yet.</string>
-    <string name="updater_error_missing_assets">The release is missing the APK or its .sha256 checksum file.</string>
-    <string name="updater_error_storage">Not enough free storage space to download the update.</string>
+    <string name="updater_error_rate_limited">Too many recent checks. Please wait a few minutes and try again.</string>
+    <string name="updater_error_no_release">No update available right now.</string>
+    <string name="updater_error_missing_assets">The update is still being prepared. Please try again shortly.</string>
+    <string name="updater_error_storage">Not enough free storage space to update the app.</string>
     <string name="updater_error_wifi_required">Connect to Wi-Fi or turn off "Download on Wi-Fi only".</string>
-    <string name="updater_error_checksum">SHA-256 verification failed! The file was deleted for your safety.</string>
-    <string name="updater_error_cancelled">Download cancelled.</string>
+    <string name="updater_error_checksum">Could not verify update security. Please try again.</string>
+    <string name="updater_error_cancelled">Update cancelled.</string>
     <string name="updater_error_unknown">Could not complete the update. Please try again.</string>
-
-    <string name="setup_updater_github">GitHub Releases</string>
-    <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>

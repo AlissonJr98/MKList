@@ -1,5 +1,9 @@
 package io.github.alissonjr98.mklist.ui.listdetail
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +21,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -24,8 +30,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -34,10 +42,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -45,19 +56,24 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.alissonjr98.mklist.R
+import io.github.alissonjr98.mklist.data.local.media.ItemPhotoManager
+import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
 import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.ItemUnit
+import io.github.alissonjr98.mklist.domain.model.PriceComparison
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.usecase.InputValidators
 import io.github.alissonjr98.mklist.ui.components.Formatters
+import io.github.alissonjr98.mklist.ui.components.ItemThumbnail
 import io.github.alissonjr98.mklist.ui.components.accentColor
 import io.github.alissonjr98.mklist.ui.components.icon
 import io.github.alissonjr98.mklist.ui.components.labelRes
 import io.github.alissonjr98.mklist.ui.components.shortLabelRes
 import io.github.alissonjr98.mklist.ui.components.toLocalizedMessage
 import io.github.alissonjr98.mklist.ui.theme.LocalIsDarkTheme
+import kotlinx.coroutines.launch
 import kotlin.math.max
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +81,8 @@ import kotlin.math.max
 fun ItemEditorBottomSheet(
     editingItem: ShoppingItem?,
     suggestions: List<ItemHistoryEntry>,
+    catalogSuggestions: List<CatalogProduct> = emptyList(),
+    priceComparison: PriceComparison? = null,
     onNameQueryChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onSave: (
@@ -75,12 +93,16 @@ fun ItemEditorBottomSheet(
         category: ItemCategory,
         estimatedPriceCents: Long?,
         note: String,
+        photoPath: String?,
         isChecked: Boolean,
         sortOrder: Int
     ) -> Unit
 ) {
+    val context = LocalContext.current
     val resources = LocalResources.current
     val darkTheme = LocalIsDarkTheme.current
+    val scope = rememberCoroutineScope()
+    val photoManager = remember(context) { ItemPhotoManager(context.applicationContext) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var name by rememberSaveable(editingItem?.id) { mutableStateOf(editingItem?.name ?: "") }
@@ -97,11 +119,30 @@ fun ItemEditorBottomSheet(
         mutableStateOf(Formatters.formatPriceForInput(editingItem?.estimatedPriceCents))
     }
     var note by rememberSaveable(editingItem?.id) { mutableStateOf(editingItem?.note ?: "") }
+    var photoPath by rememberSaveable(editingItem?.id) { mutableStateOf(editingItem?.photoPath) }
 
     var nameError by remember { mutableStateOf<String?>(null) }
     var quantityError by remember { mutableStateOf<String?>(null) }
     var priceError by remember { mutableStateOf<String?>(null) }
     var noteError by remember { mutableStateOf<String?>(null) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val saved = photoManager.savePhotoFromUri(uri)
+                if (saved != null) photoPath = saved
+            }
+        }
+    }
+
+    val liveTypedPriceCents = remember(priceText) {
+        when (val res = InputValidators.parsePriceToCents(priceText)) {
+            is AppResult.Success -> res.data
+            is AppResult.Error -> null
+        }
+    }
 
     LaunchedEffect(name) {
         onNameQueryChange(name)
@@ -158,6 +199,7 @@ fun ItemEditorBottomSheet(
             selectedCategory,
             validPrice,
             validNote,
+            photoPath,
             editingItem?.isChecked ?: false,
             editingItem?.sortOrder ?: 0
         )
@@ -184,6 +226,50 @@ fun ItemEditorBottomSheet(
                 style = MaterialTheme.typography.titleLarge
             )
 
+            // Foto / avatar visual do item + Photo Picker nativo (sem permissao!)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ItemThumbnail(
+                    itemName = name,
+                    category = selectedCategory,
+                    photoPath = photoPath,
+                    darkTheme = darkTheme,
+                    size = 60.dp
+                )
+                OutlinedButton(
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AddAPhoto,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        stringResource(
+                            if (photoPath == null) R.string.item_editor_add_photo
+                            else R.string.item_editor_change_photo
+                        )
+                    )
+                }
+                if (photoPath != null) {
+                    IconButton(onClick = { photoPath = null }) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = stringResource(R.string.item_editor_remove_photo),
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = name,
                 onValueChange = {
@@ -202,6 +288,7 @@ fun ItemEditorBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Sugestoes do historico pessoal
             if (suggestions.isNotEmpty() && editingItem == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -221,6 +308,7 @@ fun ItemEditorBottomSheet(
                                     name = entry.displayName
                                     selectedCategory = entry.lastCategory
                                     selectedUnit = entry.lastUnit
+                                    if (entry.photoPath != null) photoPath = entry.photoPath
                                     if (entry.lastPriceCents != null) {
                                         priceText = Formatters.formatPriceForInput(entry.lastPriceCents)
                                     }
@@ -238,6 +326,51 @@ fun ItemEditorBottomSheet(
                             )
                         }
                     }
+                }
+            }
+
+            // Sugestoes do catalogo pronto de produtos
+            if (catalogSuggestions.isNotEmpty() && editingItem == null) {
+                val locale = LocalLocale.current.platformLocale
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.item_editor_catalog_suggestions_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        catalogSuggestions.forEach { product ->
+                            val localized = product.localizedName(locale)
+                            AssistChip(
+                                onClick = {
+                                    name = localized
+                                    selectedCategory = product.category
+                                    selectedUnit = product.defaultUnit
+                                    nameError = null
+                                },
+                                label = { Text("${product.badgeEmoji} $localized") }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Card comparativo de preco da compra anterior (ao vivo!)
+            AnimatedVisibility(visible = priceComparison != null) {
+                priceComparison?.let { comparison ->
+                    PriceComparisonInlineCard(
+                        comparison = comparison,
+                        currentTypedPriceCents = liveTypedPriceCents,
+                        onUseLastPrice = {
+                            priceText = Formatters.formatPriceForInput(comparison.lastPriceCents)
+                            priceError = null
+                        }
+                    )
                 }
             }
 

@@ -94,10 +94,24 @@ class GitHubAppUpdater @Inject constructor(
 
     override fun onAppStarted(activity: Activity) {
         scope.launch {
+            cleanupCachedApks()
             val now = timeProvider.nowEpochMs()
             val lastCheck = preferences.getLastCheckEpochMs()
             if (now - lastCheck < AUTO_CHECK_INTERVAL_MS) return@launch
             checkForUpdate(isManual = false)
+        }
+    }
+
+    private fun cleanupCachedApks() {
+        runCatching {
+            val updatesDir = File(context.cacheDir, "updates")
+            if (updatesDir.exists()) {
+                updatesDir.listFiles()?.forEach { file ->
+                    if (file.lastModified() < timeProvider.nowEpochMs() - 24L * 60L * 60L * 1000L) {
+                        file.delete()
+                    }
+                }
+            }
         }
     }
 
@@ -431,7 +445,8 @@ class GitHubAppUpdater @Inject constructor(
     }
 
     companion object {
-        private const val AUTO_CHECK_INTERVAL_MS = 12L * 60L * 60L * 1000L // 12 horas
+        // Verifica automaticamente ao abrir o app com janela curta (5 min) para detectar novas versoes na hora
+        private const val AUTO_CHECK_INTERVAL_MS = 5L * 60L * 1000L
         private const val MIN_EXTRA_STORAGE_BYTES = 10L * 1024L * 1024L // 10 MB de folga
     }
 }
