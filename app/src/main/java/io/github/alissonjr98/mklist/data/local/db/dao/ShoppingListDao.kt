@@ -44,6 +44,9 @@ interface ShoppingListDao {
     @Query("UPDATE shopping_lists SET is_archived = :archived, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
     suspend fun setArchived(listId: Long, archived: Boolean, updatedAt: Long)
 
+    @Query("UPDATE shopping_lists SET budget_cents = :budgetCents, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun updateBudget(listId: Long, budgetCents: Long?, updatedAt: Long)
+
     @Query("UPDATE shopping_lists SET reminder_at_epoch_ms = :reminderAtEpochMs, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
     suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?, updatedAt: Long)
 

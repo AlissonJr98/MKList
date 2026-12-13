@@ -4,11 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
+import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.ItemUnit
+import io.github.alissonjr98.mklist.domain.model.PriceComparison
+import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
@@ -20,6 +24,7 @@ import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
 import io.github.alissonjr98.mklist.domain.usecase.CategorySection
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
+import io.github.alissonjr98.mklist.domain.usecase.InputValidators
 import io.github.alissonjr98.mklist.domain.usecase.ListTotals
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.SaveShoppingItemUseCase
@@ -35,11 +40,21 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.max
+
+data class PendingPriceComparisonPopup(
+    val itemName: String,
+    val category: ItemCategory,
+    val unit: ItemUnit,
+    val photoPath: String?,
+    val comparison: PriceComparison
+)
 
 data class ListDetailUiState(
     val list: ShoppingList? = null,
@@ -50,11 +65,32 @@ data class ListDetailUiState(
     val groupByCategory: Boolean = true,
     val searchQuery: String = "",
     val totals: ListTotals = ListTotals(),
+    val budgetUsesCheckedOnly: Boolean = false,
     val autocompleteSuggestions: List<ItemHistoryEntry> = emptyList(),
+    val catalogSuggestions: List<CatalogProduct> = emptyList(),
+    val editorPriceComparison: PriceComparison? = null,
+    val latestPricesByNormalizedName: Map<String, PriceHistoryEntry> = emptyMap(),
+    val pendingPricePopup: PendingPriceComparisonPopup? = null,
     val isLoading: Boolean = true,
     val notFound: Boolean = false,
     val error: DomainError? = null
-)
+) {
+    val budgetCents: Long?
+        get() = list?.budgetCents
+
+    val budgetSpentCents: Long
+        get() = if (budgetUsesCheckedOnly) totals.checkedTotalCents else totals.estimatedTotalCents
+
+    val budgetRemainingCents: Long?
+        get() = budgetCents?.let { it - budgetSpentCents }
+
+    val budgetUsageRatio: Float
+        get() {
+            val budget = budgetCents ?: return 0f
+            if (budget <= 0L) return 0f
+            return (budgetSpentCents.toFloat() / budget.toFloat()).coerceAtLeast(0f)
+        }
+}
 
 sealed interface ListDetailUiEvent {
     data object ItemSaved : ListDetailUiEvent
@@ -63,6 +99,9 @@ sealed interface ListDetailUiEvent {
     data class CheckedItemsCleared(val clearedCount: Int) : ListDetailUiEvent
     data class ReminderScheduled(val triggerAtEpochMs: Long) : ListDetailUiEvent
     data object ReminderCancelled : ListDetailUiEvent
+    data class BudgetNearLimit(val percentUsed: Int, val remainingCents: Long) : ListDetailUiEvent
+    data class BudgetExceeded(val exceededByCents: Long) : ListDetailUiEvent
+    data class QuickItemAdded(val itemName: String) : ListDetailUiEvent
     data class ShowError(val error: DomainError) : ListDetailUiEvent
 }
 
@@ -84,8 +123,13 @@ class ListDetailViewModel @Inject constructor(
 
     private val searchQuery = MutableStateFlow("")
     private val autocompleteQuery = MutableStateFlow("")
+    private val budgetUsesCheckedOnly = MutableStateFlow(false)
+    private val pendingPricePopup = MutableStateFlow<PendingPriceComparisonPopup?>(null)
     private val _events = Channel<ListDetailUiEvent>(Channel.BUFFERED)
     val events: Flow<ListDetailUiEvent> = _events.receiveAsFlow()
+
+    // Evita repetir alertas de orcamento a cada edicao menor
+    private var lastAlertedBudgetTier: Int = 0 // 0=ok, 1=near(>=80%), 2=exceeded(>100%)
 
     private val suggestionsFlow: Flow<List<ItemHistoryEntry>> = autocompleteQuery
         .debounce(150L)
@@ -95,19 +139,41 @@ class ListDetailViewModel @Inject constructor(
         }
         .onStart { emit(emptyList()) }
 
+    private val editorComparisonFlow: Flow<PriceComparison?> = autocompleteQuery
+        .debounce(200L)
+        .distinctUntilChanged()
+        .flatMapLatest { query ->
+            flow {
+                emit(historyRepository.getPriceComparison(query))
+            }
+        }
+        .onStart { emit(null) }
+
     private val coreDataFlow = combine(
         shoppingListRepository.observeListById(listId),
         shoppingListRepository.observeItemsForList(listId),
-        userPreferencesRepository.preferences
-    ) { list, items, prefs ->
-        Triple(list, items, prefs.groupByCategory)
+        userPreferencesRepository.preferences,
+        historyRepository.observeLatestPricesByNormalizedName().onStart { emit(emptyMap()) }
+    ) { list, items, prefs, latestPrices ->
+        CoreListData(list, items, prefs.groupByCategory, latestPrices)
+    }
+
+    private val interactiveInputsFlow = combine(
+        searchQuery,
+        autocompleteQuery,
+        budgetUsesCheckedOnly,
+        suggestionsFlow,
+        editorComparisonFlow
+    ) { query, autoQuery, checkedOnly, suggestions, comparison ->
+        InteractiveInputs(query, autoQuery, checkedOnly, suggestions, comparison)
     }
 
     val uiState: StateFlow<ListDetailUiState> = combine(
         coreDataFlow,
-        searchQuery,
-        suggestionsFlow
-    ) { (list, allItems, groupByCategory), query, suggestions ->
+        interactiveInputsFlow,
+        pendingPricePopup
+    ) { core, inputs, popup ->
+        val list = core.list
         if (list == null) {
             return@combine ListDetailUiState(
                 isLoading = false,
@@ -115,11 +181,11 @@ class ListDetailViewModel @Inject constructor(
             )
         }
 
-        val normalizedQuery = TextNormalizer.normalizeItemName(query)
+        val normalizedQuery = TextNormalizer.normalizeItemName(inputs.searchQuery)
         val filtered = if (normalizedQuery.isEmpty()) {
-            allItems
+            core.allItems
         } else {
-            allItems.filter { item ->
+            core.allItems.filter { item ->
                 TextNormalizer.normalizeItemName(item.name).contains(normalizedQuery) ||
                     TextNormalizer.normalizeItemName(item.note).contains(normalizedQuery)
             }
@@ -127,17 +193,29 @@ class ListDetailViewModel @Inject constructor(
 
         val unchecked = filtered.filterNot { it.isChecked }
         val checked = filtered.filter { it.isChecked }
+        val totals = calculateListTotalsUseCase(core.allItems)
+
+        val catalogMatches = if (inputs.autocompleteQuery.trim().length >= 2) {
+            ProductCatalog.search(inputs.autocompleteQuery, limit = 8)
+        } else {
+            emptyList()
+        }
 
         ListDetailUiState(
             list = list,
-            allItems = allItems,
+            allItems = core.allItems,
             uncheckedItems = unchecked,
             checkedItems = checked,
             groupedUnchecked = calculateListTotalsUseCase.groupByCategory(unchecked),
-            groupByCategory = groupByCategory,
-            searchQuery = query,
-            totals = calculateListTotalsUseCase(allItems),
-            autocompleteSuggestions = suggestions,
+            groupByCategory = core.groupByCategory,
+            searchQuery = inputs.searchQuery,
+            totals = totals,
+            budgetUsesCheckedOnly = inputs.budgetUsesCheckedOnly,
+            autocompleteSuggestions = inputs.suggestions,
+            catalogSuggestions = catalogMatches,
+            editorPriceComparison = inputs.editorComparison,
+            latestPricesByNormalizedName = core.latestPrices,
+            pendingPricePopup = popup,
             isLoading = false,
             notFound = false,
             error = null
@@ -172,6 +250,27 @@ class ListDetailViewModel @Inject constructor(
         }
     }
 
+    fun toggleBudgetMode() {
+        budgetUsesCheckedOnly.value = !budgetUsesCheckedOnly.value
+        lastAlertedBudgetTier = 0
+    }
+
+    fun updateBudget(budgetCents: Long?) {
+        viewModelScope.launch {
+            if (budgetCents != null && (budgetCents <= 0L || budgetCents > InputValidators.MAX_UNIT_PRICE_CENTS)) {
+                _events.send(ListDetailUiEvent.ShowError(DomainError.InvalidPrice))
+                return@launch
+            }
+            when (val result = runDomainAction { shoppingListRepository.updateBudget(listId, budgetCents) }) {
+                is AppResult.Success -> {
+                    lastAlertedBudgetTier = 0
+                    evaluateBudgetAlert(budgetCentsOverride = budgetCents)
+                }
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
     fun saveItem(
         itemId: Long = 0L,
         rawName: String,
@@ -180,10 +279,12 @@ class ListDetailViewModel @Inject constructor(
         category: ItemCategory,
         estimatedPriceCents: Long?,
         rawNote: String,
+        photoPath: String? = null,
         isChecked: Boolean = false,
         sortOrder: Int = 0
     ) {
         viewModelScope.launch {
+            val resolvedPhoto = photoPath ?: historyRepository.getItemHistoryByName(rawName)?.photoPath
             val result = saveShoppingItemUseCase(
                 itemId = itemId,
                 listId = listId,
@@ -193,6 +294,7 @@ class ListDetailViewModel @Inject constructor(
                 category = category,
                 estimatedPriceCents = estimatedPriceCents,
                 rawNote = rawNote,
+                photoPath = resolvedPhoto,
                 isChecked = isChecked,
                 sortOrder = sortOrder
             )
@@ -200,6 +302,101 @@ class ListDetailViewModel @Inject constructor(
                 is AppResult.Success -> {
                     autocompleteQuery.value = ""
                     _events.send(ListDetailUiEvent.ItemSaved)
+                    evaluateBudgetAlert(
+                        extraDeltaCents = computeBudgetDelta(
+                            itemId = itemId,
+                            newQty = quantity,
+                            newPriceCents = estimatedPriceCents,
+                            isChecked = isChecked
+                        )
+                    )
+                }
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    /**
+     * Adicao rapida a partir do Catalogo de produtos:
+     * Se o produto ja teve preco registrado em compra anterior, abre o pop-up comparativo
+     * mostrando o valor da compra anterior para comparar se subiu ou baixou!
+     */
+    fun quickAddFromCatalog(product: CatalogProduct, localizedName: String) {
+        viewModelScope.launch {
+            val comparison = historyRepository.getPriceComparison(localizedName)
+            val savedHistory = historyRepository.getItemHistoryByName(localizedName)
+            if (comparison != null) {
+                pendingPricePopup.value = PendingPriceComparisonPopup(
+                    itemName = localizedName,
+                    category = savedHistory?.lastCategory ?: product.category,
+                    unit = savedHistory?.lastUnit ?: product.defaultUnit,
+                    photoPath = savedHistory?.photoPath,
+                    comparison = comparison
+                )
+            } else {
+                val res = saveShoppingItemUseCase(
+                    listId = listId,
+                    rawName = localizedName,
+                    quantity = 1.0,
+                    unit = savedHistory?.lastUnit ?: product.defaultUnit,
+                    category = savedHistory?.lastCategory ?: product.category,
+                    estimatedPriceCents = savedHistory?.lastPriceCents,
+                    rawNote = "",
+                    photoPath = savedHistory?.photoPath
+                )
+                when (res) {
+                    is AppResult.Success -> {
+                        _events.send(ListDetailUiEvent.QuickItemAdded(localizedName))
+                        evaluateBudgetAlert(extraDeltaCents = savedHistory?.lastPriceCents ?: 0L)
+                    }
+                    is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(res.error))
+                }
+            }
+        }
+    }
+
+    fun confirmQuickAddWithPrice(priceCents: Long?) {
+        val popup = pendingPricePopup.value ?: return
+        pendingPricePopup.value = null
+        viewModelScope.launch {
+            val res = saveShoppingItemUseCase(
+                listId = listId,
+                rawName = popup.itemName,
+                quantity = 1.0,
+                unit = popup.unit,
+                category = popup.category,
+                estimatedPriceCents = priceCents,
+                rawNote = "",
+                photoPath = popup.photoPath
+            )
+            when (res) {
+                is AppResult.Success -> {
+                    _events.send(ListDetailUiEvent.QuickItemAdded(popup.itemName))
+                    evaluateBudgetAlert(extraDeltaCents = priceCents ?: 0L)
+                }
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(res.error))
+            }
+        }
+    }
+
+    fun dismissPricePopup() {
+        pendingPricePopup.value = null
+    }
+
+    fun adjustItemQuantity(item: ShoppingItem, delta: Double) {
+        val nextQty = max(1.0, item.quantity + delta)
+        if (nextQty == item.quantity) return
+        viewModelScope.launch {
+            when (val result = runDomainAction {
+                shoppingListRepository.updateItemQuantity(item.id, nextQty)
+            }) {
+                is AppResult.Success -> {
+                    val oldSub = item.subtotalCents() ?: 0L
+                    val newSub = item.copy(quantity = nextQty).subtotalCents() ?: 0L
+                    val applies = !uiState.value.budgetUsesCheckedOnly || item.isChecked
+                    if (applies) {
+                        evaluateBudgetAlert(extraDeltaCents = newSub - oldSub)
+                    }
                 }
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
@@ -210,7 +407,13 @@ class ListDetailViewModel @Inject constructor(
         val newChecked = !item.isChecked
         viewModelScope.launch {
             when (val result = runDomainAction { shoppingListRepository.setItemChecked(item.id, newChecked) }) {
-                is AppResult.Success -> _events.send(ListDetailUiEvent.ItemCheckedChanged(item, newChecked))
+                is AppResult.Success -> {
+                    _events.send(ListDetailUiEvent.ItemCheckedChanged(item, newChecked))
+                    if (uiState.value.budgetUsesCheckedOnly) {
+                        val sub = item.subtotalCents() ?: 0L
+                        evaluateBudgetAlert(extraDeltaCents = if (newChecked) sub else -sub)
+                    }
+                }
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }
@@ -306,7 +509,82 @@ class ListDetailViewModel @Inject constructor(
         )
     }
 
+    private fun computeBudgetDelta(
+        itemId: Long,
+        newQty: Double,
+        newPriceCents: Long?,
+        isChecked: Boolean
+    ): Long {
+        val state = uiState.value
+        if (state.budgetUsesCheckedOnly && !isChecked) return 0L
+        val oldSubtotal = if (itemId > 0L) {
+            state.allItems.firstOrNull { it.id == itemId }?.subtotalCents() ?: 0L
+        } else {
+            0L
+        }
+        val newSubtotal = ShoppingItem(
+            listId = listId,
+            name = "",
+            quantity = newQty,
+            estimatedPriceCents = newPriceCents
+        ).subtotalCents() ?: 0L
+        return newSubtotal - oldSubtotal
+    }
+
+    private suspend fun evaluateBudgetAlert(
+        budgetCentsOverride: Long? = uiState.value.budgetCents,
+        extraDeltaCents: Long = 0L
+    ) {
+        val budget = budgetCentsOverride ?: run {
+            lastAlertedBudgetTier = 0
+            return
+        }
+        if (budget <= 0L) return
+
+        val projectedSpent = (uiState.value.budgetSpentCents + extraDeltaCents).coerceAtLeast(0L)
+        val ratio = projectedSpent.toDouble() / budget.toDouble()
+
+        when {
+            ratio > 1.0 -> {
+                if (lastAlertedBudgetTier < 2) {
+                    lastAlertedBudgetTier = 2
+                    _events.send(ListDetailUiEvent.BudgetExceeded(projectedSpent - budget))
+                }
+            }
+            ratio >= BUDGET_WARNING_THRESHOLD -> {
+                if (lastAlertedBudgetTier < 1) {
+                    lastAlertedBudgetTier = 1
+                    _events.send(
+                        ListDetailUiEvent.BudgetNearLimit(
+                            percentUsed = (ratio * 100.0).toInt().coerceAtMost(100),
+                            remainingCents = (budget - projectedSpent).coerceAtLeast(0L)
+                        )
+                    )
+                }
+            }
+            else -> {
+                lastAlertedBudgetTier = 0
+            }
+        }
+    }
+
+    private data class CoreListData(
+        val list: ShoppingList?,
+        val allItems: List<ShoppingItem>,
+        val groupByCategory: Boolean,
+        val latestPrices: Map<String, PriceHistoryEntry>
+    )
+
+    private data class InteractiveInputs(
+        val searchQuery: String,
+        val autocompleteQuery: String,
+        val budgetUsesCheckedOnly: Boolean,
+        val suggestions: List<ItemHistoryEntry>,
+        val editorComparison: PriceComparison?
+    )
+
     companion object {
         const val ARG_LIST_ID = "listId"
+        private const val BUDGET_WARNING_THRESHOLD = 0.80
     }
 }

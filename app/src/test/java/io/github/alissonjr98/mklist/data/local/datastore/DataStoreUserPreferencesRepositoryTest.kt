@@ -33,20 +33,20 @@ class DataStoreUserPreferencesRepositoryTest {
 
         val initial = repository.preferences.first()
         assertEquals(ThemeMode.SYSTEM, initial.themeMode)
-        assertTrue(initial.dynamicColorsEnabled)
+        assertFalse(initial.dynamicColorsEnabled)
         assertEquals(AppLanguage.SYSTEM, initial.language)
         assertFalse(initial.onboardingCompleted)
         assertTrue(initial.groupByCategory)
 
         repository.setThemeMode(ThemeMode.DARK)
-        repository.setDynamicColorsEnabled(false)
+        repository.setDynamicColorsEnabled(true)
         repository.setLanguage(AppLanguage.ENGLISH)
         repository.setOnboardingCompleted(true)
         repository.setGroupByCategory(false)
 
         val updated = repository.preferences.first()
         assertEquals(ThemeMode.DARK, updated.themeMode)
-        assertFalse(updated.dynamicColorsEnabled)
+        assertTrue(updated.dynamicColorsEnabled)
         assertEquals(AppLanguage.ENGLISH, updated.language)
         assertTrue(updated.onboardingCompleted)
         assertFalse(updated.groupByCategory)

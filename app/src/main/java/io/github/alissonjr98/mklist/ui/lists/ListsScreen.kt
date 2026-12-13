@@ -76,6 +76,11 @@ import io.github.alissonjr98.mklist.domain.usecase.InputValidators
 import io.github.alissonjr98.mklist.ui.components.EmptyState
 import io.github.alissonjr98.mklist.ui.components.Formatters
 import io.github.alissonjr98.mklist.ui.components.toLocalizedMessage
+import io.github.alissonjr98.mklist.ui.theme.LocalIsDarkTheme
+import io.github.alissonjr98.mklist.ui.theme.SuccessGreenDark
+import io.github.alissonjr98.mklist.ui.theme.SuccessGreenLight
+import io.github.alissonjr98.mklist.ui.theme.WarningAmberDark
+import io.github.alissonjr98.mklist.ui.theme.WarningAmberLight
 
 private sealed interface ListDialogState {
     data object Create : ListDialogState
@@ -360,6 +365,20 @@ private fun ShoppingListCard(
                                 text = "• ${Formatters.formatCurrencyCents(summary.estimatedTotalCents)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        summary.list.budgetCents?.let { budget ->
+                            val ratio = if (budget > 0L) summary.estimatedTotalCents.toFloat() / budget.toFloat() else 0f
+                            val dark = LocalIsDarkTheme.current
+                            val badgeColor = when {
+                                ratio > 1.0f -> MaterialTheme.colorScheme.error
+                                ratio >= 0.80f -> if (dark) WarningAmberDark else WarningAmberLight
+                                else -> if (dark) SuccessGreenDark else SuccessGreenLight
+                            }
+                            Text(
+                                text = "/ ${Formatters.formatCurrencyCents(budget)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = badgeColor
                             )
                         }
                         if (summary.list.reminderAtEpochMs != null) {

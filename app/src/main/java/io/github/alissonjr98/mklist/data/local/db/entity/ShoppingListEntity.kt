@@ -26,6 +26,9 @@ data class ShoppingListEntity(
     @ColumnInfo(name = "sort_order")
     val sortOrder: Int = 0,
 
+    @ColumnInfo(name = "budget_cents")
+    val budgetCents: Long? = null,
+
     @ColumnInfo(name = "reminder_at_epoch_ms")
     val reminderAtEpochMs: Long? = null,
 

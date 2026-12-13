@@ -52,6 +52,7 @@ class BackupManager @Inject constructor(
                     BackupListDto(
                         name = list.name,
                         isArchived = list.isArchived,
+                        budgetCents = list.budgetCents,
                         createdAtEpochMs = list.createdAtEpochMs,
                         updatedAtEpochMs = list.updatedAtEpochMs,
                         items = items.map { item ->
@@ -106,6 +107,8 @@ class BackupManager @Inject constructor(
                 val list = ShoppingList(
                     name = cleanListName,
                     isArchived = listDto.isArchived,
+                    budgetCents = listDto.budgetCents?.takeIf { it > 0L }
+                        ?.coerceAtMost(InputValidators.MAX_UNIT_PRICE_CENTS),
                     createdAtEpochMs = listDto.createdAtEpochMs.takeIf { it > 0L } ?: now,
                     updatedAtEpochMs = listDto.updatedAtEpochMs.takeIf { it > 0L } ?: now
                 )

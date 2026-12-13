@@ -21,6 +21,7 @@ class SaveShoppingItemUseCase @Inject constructor(
         category: ItemCategory,
         estimatedPriceCents: Long?,
         rawNote: String,
+        photoPath: String? = null,
         isChecked: Boolean = false,
         sortOrder: Int = 0
     ): AppResult<Long> {
@@ -52,6 +53,7 @@ class SaveShoppingItemUseCase @Inject constructor(
                     category = category,
                     estimatedPriceCents = validPrice,
                     note = validNote,
+                    photoPath = photoPath,
                     isChecked = isChecked,
                     sortOrder = sortOrder
                 )

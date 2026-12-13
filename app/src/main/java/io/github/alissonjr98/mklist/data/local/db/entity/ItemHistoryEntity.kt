@@ -34,6 +34,9 @@ data class ItemHistoryEntity(
     @ColumnInfo(name = "last_price_cents")
     val lastPriceCents: Long? = null,
 
+    @ColumnInfo(name = "photo_path")
+    val photoPath: String? = null,
+
     @ColumnInfo(name = "usage_count")
     val usageCount: Int = 1,
 

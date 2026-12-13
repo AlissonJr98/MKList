@@ -1,10 +1,12 @@
 package io.github.alissonjr98.mklist.ui.listdetail
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.ItemUnit
+import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
@@ -192,5 +194,76 @@ class ListDetailViewModelTest {
         assertEquals(ListDetailUiEvent.ReminderCancelled, viewModel.events.first())
         assertTrue(reminderScheduler.cancelled.contains(listId))
         assertEquals(null, listRepo.getListById(listId)?.reminderAtEpochMs)
+    }
+
+    @Test
+    fun budgetMode_emitsNearLimitAndExceededAlerts() = runTest {
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        viewModel.updateBudget(10_000L) // R$ 100,00
+        assertEquals(10_000L, viewModel.uiState.value.budgetCents)
+
+        // Adiciona R$ 85,00 (85% -> dispara BudgetNearLimit)
+        viewModel.saveItem(
+            rawName = "Carne",
+            quantity = 1.0,
+            unit = ItemUnit.KG,
+            category = ItemCategory.BUTCHER,
+            estimatedPriceCents = 8_500L,
+            rawNote = ""
+        )
+        assertEquals(ListDetailUiEvent.ItemSaved, viewModel.events.first())
+        val nearEvent = viewModel.events.first()
+        assertTrue(nearEvent is ListDetailUiEvent.BudgetNearLimit)
+        assertEquals(85, (nearEvent as ListDetailUiEvent.BudgetNearLimit).percentUsed)
+
+        // Adiciona mais R$ 25,00 (110% -> dispara BudgetExceeded em R$ 10,00)
+        viewModel.saveItem(
+            rawName = "Queijo",
+            quantity = 1.0,
+            unit = ItemUnit.UNIT,
+            category = ItemCategory.DAIRY,
+            estimatedPriceCents = 2_500L,
+            rawNote = ""
+        )
+        assertEquals(ListDetailUiEvent.ItemSaved, viewModel.events.first())
+        val exceededEvent = viewModel.events.first()
+        assertTrue(exceededEvent is ListDetailUiEvent.BudgetExceeded)
+        assertEquals(1_000L, (exceededEvent as ListDetailUiEvent.BudgetExceeded).exceededByCents)
+
+        collector.cancel()
+    }
+
+    @Test
+    fun quickAddFromCatalog_opensPriceComparisonPopupWhenBoughtBefore() = runTest {
+        historyRepo.priceHistory.value = listOf(
+            PriceHistoryEntry(
+                id = 1L,
+                normalizedName = "arroz 5kg",
+                displayName = "Arroz 5kg",
+                priceCents = 2490L,
+                listName = "Mercado Anterior",
+                recordedAtEpochMs = 1_000L
+            )
+        )
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        val rice = ProductCatalog.all.first { it.id == "arroz" }
+        viewModel.quickAddFromCatalog(rice, "Arroz 5kg")
+
+        val popup = viewModel.uiState.value.pendingPricePopup
+        assertTrue(popup != null)
+        assertEquals(2490L, popup?.comparison?.lastPriceCents)
+
+        viewModel.confirmQuickAddWithPrice(2690L)
+        assertEquals(null, viewModel.uiState.value.pendingPricePopup)
+        assertEquals(1, viewModel.uiState.value.allItems.size)
+        assertEquals(2690L, viewModel.uiState.value.allItems.first().estimatedPriceCents)
+
+        collector.cancel()
     }
 }

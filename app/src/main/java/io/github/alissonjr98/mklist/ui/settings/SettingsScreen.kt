@@ -69,7 +69,6 @@ import io.github.alissonjr98.mklist.data.backup.BackupError
 import io.github.alissonjr98.mklist.data.backup.BackupManager
 import io.github.alissonjr98.mklist.domain.model.AppLanguage
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
-import io.github.alissonjr98.mklist.domain.updater.UpdateChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -298,17 +297,8 @@ fun SettingsScreen(
 
             HorizontalDivider()
 
-            // Atualizacoes (slot controlado pelo flavor ativo)
+            // Atualizacoes (slot controlado pelo flavor ativo, sem termos tecnicos expostos ao usuario)
             SettingsSectionTitle(stringResource(R.string.settings_section_updates))
-            val channelName = when (uiState.updateChannel) {
-                UpdateChannel.GITHUB_RELEASES -> stringResource(R.string.setup_updater_github)
-                UpdateChannel.GOOGLE_PLAY -> stringResource(R.string.setup_updater_play)
-            }
-            Text(
-                text = stringResource(R.string.settings_update_channel_info, channelName),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             updateSectionSlot()
 
             HorizontalDivider()
@@ -326,10 +316,9 @@ fun SettingsScreen(
                 )
                 Text(
                     text = stringResource(
-                        R.string.settings_version_info,
+                        R.string.settings_version_info_clean,
                         BuildConfig.VERSION_NAME,
-                        BuildConfig.VERSION_CODE,
-                        BuildConfig.FLAVOR
+                        BuildConfig.VERSION_CODE
                     ),
                     style = MaterialTheme.typography.bodyMedium
                 )

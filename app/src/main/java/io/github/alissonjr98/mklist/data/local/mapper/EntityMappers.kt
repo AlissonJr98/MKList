@@ -1,12 +1,14 @@
 package io.github.alissonjr98.mklist.data.local.mapper
 
 import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PriceHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryWithItems
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListWithItems
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
+import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecord
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecordItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
@@ -18,6 +20,7 @@ fun ShoppingListEntity.toDomain(): ShoppingList = ShoppingList(
     name = name,
     isArchived = isArchived,
     sortOrder = sortOrder,
+    budgetCents = budgetCents,
     reminderAtEpochMs = reminderAtEpochMs,
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs
@@ -28,6 +31,7 @@ fun ShoppingList.toEntity(): ShoppingListEntity = ShoppingListEntity(
     name = name,
     isArchived = isArchived,
     sortOrder = sortOrder,
+    budgetCents = budgetCents,
     reminderAtEpochMs = reminderAtEpochMs,
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs
@@ -42,6 +46,7 @@ fun ShoppingItemEntity.toDomain(): ShoppingItem = ShoppingItem(
     category = category,
     estimatedPriceCents = estimatedPriceCents,
     note = note,
+    photoPath = photoPath,
     isChecked = isChecked,
     sortOrder = sortOrder,
     createdAtEpochMs = createdAtEpochMs,
@@ -57,6 +62,7 @@ fun ShoppingItem.toEntity(): ShoppingItemEntity = ShoppingItemEntity(
     category = category,
     estimatedPriceCents = estimatedPriceCents,
     note = note,
+    photoPath = photoPath,
     isChecked = isChecked,
     sortOrder = sortOrder,
     createdAtEpochMs = createdAtEpochMs,
@@ -94,8 +100,18 @@ fun ItemHistoryEntity.toDomain(): ItemHistoryEntry = ItemHistoryEntry(
     lastCategory = lastCategory,
     lastUnit = lastUnit,
     lastPriceCents = lastPriceCents,
+    photoPath = photoPath,
     usageCount = usageCount,
     lastUsedEpochMs = lastUsedEpochMs
+)
+
+fun PriceHistoryEntity.toDomain(): PriceHistoryEntry = PriceHistoryEntry(
+    id = id,
+    normalizedName = normalizedName,
+    displayName = displayName,
+    priceCents = priceCents,
+    listName = listName,
+    recordedAtEpochMs = recordedAtEpochMs
 )
 
 fun PurchaseHistoryWithItems.toDomain(): PurchaseRecord = PurchaseRecord(

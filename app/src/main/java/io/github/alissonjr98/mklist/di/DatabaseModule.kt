@@ -13,6 +13,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.alissonjr98.mklist.data.local.db.DatabaseMigrations
 import io.github.alissonjr98.mklist.data.local.db.MKListDatabase
 import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.PriceHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
@@ -53,6 +54,10 @@ object DatabaseModule {
     @Provides
     fun providePurchaseHistoryDao(database: MKListDatabase): PurchaseHistoryDao =
         database.purchaseHistoryDao()
+
+    @Provides
+    fun providePriceHistoryDao(database: MKListDatabase): PriceHistoryDao =
+        database.priceHistoryDao()
 
     @Provides
     @Singleton

@@ -2,6 +2,8 @@ package io.github.alissonjr98.mklist.testutil
 
 import io.github.alissonjr98.mklist.domain.model.AppLanguage
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
+import io.github.alissonjr98.mklist.domain.model.PriceComparison
+import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecord
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecordItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
@@ -72,6 +74,10 @@ class FakeShoppingListRepository : ShoppingListRepository {
         lists.value = lists.value.map { if (it.id == listId) it.copy(isArchived = archived) else it }
     }
 
+    override suspend fun updateBudget(listId: Long, budgetCents: Long?) {
+        lists.value = lists.value.map { if (it.id == listId) it.copy(budgetCents = budgetCents) else it }
+    }
+
     override suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?) {
         lists.value = lists.value.map { if (it.id == listId) it.copy(reminderAtEpochMs = reminderAtEpochMs) else it }
     }
@@ -98,6 +104,10 @@ class FakeShoppingListRepository : ShoppingListRepository {
 
     override suspend fun setItemChecked(itemId: Long, checked: Boolean) {
         items.value = items.value.map { if (it.id == itemId) it.copy(isChecked = checked) else it }
+    }
+
+    override suspend fun updateItemQuantity(itemId: Long, quantity: Double) {
+        items.value = items.value.map { if (it.id == itemId) it.copy(quantity = quantity) else it }
     }
 
     override suspend fun deleteItem(itemId: Long) {
@@ -155,6 +165,7 @@ class FakeShoppingListRepository : ShoppingListRepository {
 class FakeHistoryRepository : HistoryRepository {
     val historyEntries = MutableStateFlow<List<ItemHistoryEntry>>(emptyList())
     val purchases = MutableStateFlow<List<PurchaseRecord>>(emptyList())
+    val priceHistory = MutableStateFlow<List<PriceHistoryEntry>>(emptyList())
 
     override fun observeAutocompleteSuggestions(query: String, limit: Int): Flow<List<ItemHistoryEntry>> {
         val normalized = TextNormalizer.normalizeItemName(query)
@@ -168,6 +179,37 @@ class FakeHistoryRepository : HistoryRepository {
         historyEntries.map { entries -> entries.sortedByDescending { it.usageCount }.take(limit) }
 
     override fun observePurchaseHistory(): Flow<List<PurchaseRecord>> = purchases
+
+    override fun observeLatestPricesByNormalizedName(): Flow<Map<String, PriceHistoryEntry>> =
+        priceHistory.map { entries ->
+            entries.sortedByDescending { it.recordedAtEpochMs }
+                .associateBy { it.normalizedName }
+        }
+
+    override suspend fun getPriceComparison(rawItemName: String): PriceComparison? {
+        val norm = TextNormalizer.normalizeItemName(rawItemName)
+        if (norm.isEmpty()) return null
+        val matches = priceHistory.value
+            .filter { it.normalizedName == norm }
+            .sortedByDescending { it.recordedAtEpochMs }
+        if (matches.isEmpty()) return null
+        val latest = matches.first()
+        return PriceComparison(
+            normalizedName = norm,
+            displayName = latest.displayName,
+            lastPriceCents = latest.priceCents,
+            lastRecordedAtEpochMs = latest.recordedAtEpochMs,
+            lastListName = latest.listName,
+            lowestPriceCents = matches.minOf { it.priceCents },
+            highestPriceCents = matches.maxOf { it.priceCents },
+            recordsCount = matches.size
+        )
+    }
+
+    override suspend fun getItemHistoryByName(rawItemName: String): ItemHistoryEntry? {
+        val norm = TextNormalizer.normalizeItemName(rawItemName)
+        return historyEntries.value.firstOrNull { it.normalizedName == norm }
+    }
 
     override suspend fun deletePurchaseRecord(purchaseId: Long) {
         purchases.value = purchases.value.filterNot { it.id == purchaseId }

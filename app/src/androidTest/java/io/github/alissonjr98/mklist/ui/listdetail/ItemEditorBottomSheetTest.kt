@@ -46,7 +46,7 @@ class ItemEditorBottomSheetTest {
                     suggestions = suggestions,
                     onNameQueryChange = {},
                     onDismiss = {},
-                    onSave = { _, name, _, _, category, _, _, _, _ ->
+                    onSave = { _, name, _, _, category, _, _, _, _, _ ->
                         savedName = name
                         savedCategory = category
                     }
@@ -79,7 +79,7 @@ class ItemEditorBottomSheetTest {
                     suggestions = emptyList(),
                     onNameQueryChange = {},
                     onDismiss = {},
-                    onSave = { _, name, _, _, _, _, _, _, _ ->
+                    onSave = { _, name, _, _, _, _, _, _, _, _ ->
                         savedName = name
                     }
                 )
