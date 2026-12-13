@@ -11,6 +11,7 @@ import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
 import io.github.alissonjr98.mklist.domain.model.UserPreferences
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
@@ -199,5 +200,19 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setGroupByCategory(enabled: Boolean) {
         state.value = state.value.copy(groupByCategory = enabled)
+    }
+}
+
+class FakeReminderScheduler : ReminderScheduler {
+    val scheduled = mutableMapOf<Long, Long>()
+    val cancelled = mutableListOf<Long>()
+
+    override fun scheduleReminder(listId: Long, triggerAtEpochMs: Long) {
+        scheduled[listId] = triggerAtEpochMs
+    }
+
+    override fun cancelReminder(listId: Long) {
+        scheduled.remove(listId)
+        cancelled.add(listId)
     }
 }

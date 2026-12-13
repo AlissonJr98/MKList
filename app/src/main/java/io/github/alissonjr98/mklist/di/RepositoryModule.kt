@@ -7,10 +7,12 @@ import dagger.hilt.components.SingletonComponent
 import io.github.alissonjr98.mklist.data.local.datastore.DataStoreUserPreferencesRepository
 import io.github.alissonjr98.mklist.data.local.db.RoomTransactionRunner
 import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
+import io.github.alissonjr98.mklist.data.reminder.WorkManagerReminderScheduler
 import io.github.alissonjr98.mklist.data.repository.RoomHistoryRepository
 import io.github.alissonjr98.mklist.data.repository.RoomShoppingListRepository
 import io.github.alissonjr98.mklist.data.repository.SystemTimeProvider
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
@@ -49,4 +51,10 @@ abstract class RepositoryModule {
     abstract fun bindTimeProvider(
         impl: SystemTimeProvider
     ): TimeProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindReminderScheduler(
+        impl: WorkManagerReminderScheduler
+    ): ReminderScheduler
 }

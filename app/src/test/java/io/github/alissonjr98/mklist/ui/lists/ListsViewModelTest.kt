@@ -4,6 +4,7 @@ import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.usecase.CreateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
+import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
 import io.github.alissonjr98.mklist.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,13 +25,16 @@ class ListsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var repository: FakeShoppingListRepository
+    private lateinit var reminderScheduler: FakeReminderScheduler
     private lateinit var viewModel: ListsViewModel
 
     @Before
     fun setup() {
         repository = FakeShoppingListRepository()
+        reminderScheduler = FakeReminderScheduler()
         viewModel = ListsViewModel(
             repository = repository,
+            reminderScheduler = reminderScheduler,
             createListUseCase = CreateShoppingListUseCase(repository),
             renameListUseCase = RenameShoppingListUseCase(repository),
             duplicateListUseCase = DuplicateShoppingListUseCase(repository)

@@ -14,6 +14,7 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
@@ -60,6 +61,8 @@ sealed interface ListDetailUiEvent {
     data class ItemCheckedChanged(val item: ShoppingItem, val newChecked: Boolean) : ListDetailUiEvent
     data class ItemDeleted(val deletedItem: ShoppingItem) : ListDetailUiEvent
     data class CheckedItemsCleared(val clearedCount: Int) : ListDetailUiEvent
+    data class ReminderScheduled(val triggerAtEpochMs: Long) : ListDetailUiEvent
+    data object ReminderCancelled : ListDetailUiEvent
     data class ShowError(val error: DomainError) : ListDetailUiEvent
 }
 
@@ -70,6 +73,7 @@ class ListDetailViewModel @Inject constructor(
     private val shoppingListRepository: ShoppingListRepository,
     private val historyRepository: HistoryRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val reminderScheduler: ReminderScheduler,
     private val saveShoppingItemUseCase: SaveShoppingItemUseCase,
     private val renameShoppingListUseCase: RenameShoppingListUseCase,
     private val calculateListTotalsUseCase: CalculateListTotalsUseCase,
@@ -262,6 +266,30 @@ class ListDetailViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = renameShoppingListUseCase(listId, rawNewName)) {
                 is AppResult.Success -> Unit
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun scheduleReminder(triggerAtEpochMs: Long) {
+        viewModelScope.launch {
+            when (val result = runDomainAction {
+                shoppingListRepository.updateReminder(listId, triggerAtEpochMs)
+                reminderScheduler.scheduleReminder(listId, triggerAtEpochMs)
+            }) {
+                is AppResult.Success -> _events.send(ListDetailUiEvent.ReminderScheduled(triggerAtEpochMs))
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun cancelReminder() {
+        viewModelScope.launch {
+            when (val result = runDomainAction {
+                reminderScheduler.cancelReminder(listId)
+                shoppingListRepository.updateReminder(listId, null)
+            }) {
+                is AppResult.Success -> _events.send(ListDetailUiEvent.ReminderCancelled)
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }

@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
@@ -116,6 +118,8 @@ fun ListDetailScreen(
     var editingItem by remember { mutableStateOf<ShoppingItem?>(null) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showClearCheckedDialog by remember { mutableStateOf(false) }
+    var showReminderDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -157,6 +161,19 @@ fun ListDetailScreen(
                             context.getString(R.string.detail_snackbar_cleared, event.clearedCount)
                         )
                     }
+                }
+                is ListDetailUiEvent.ReminderScheduled -> {
+                    snackbarHostState.showSnackbar(
+                        context.getString(
+                            R.string.reminder_snackbar_scheduled,
+                            Formatters.formatDateTime(event.triggerAtEpochMs)
+                        )
+                    )
+                }
+                ListDetailUiEvent.ReminderCancelled -> {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.reminder_snackbar_cancelled)
+                    )
                 }
                 is ListDetailUiEvent.ShowError -> {
                     snackbarHostState.showSnackbar(event.error.toLocalizedMessage(context))
@@ -254,6 +271,23 @@ fun ListDetailScreen(
                                         showSearchBar = false
                                         viewModel.onSearchQueryChange("")
                                         isReorderMode = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.reminder_menu_item)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = if (uiState.list?.reminderAtEpochMs != null) {
+                                                Icons.Rounded.NotificationsActive
+                                            } else {
+                                                Icons.Rounded.NotificationsNone
+                                            },
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showReminderDialog = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -542,6 +576,29 @@ fun ListDetailScreen(
                     Text(stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    if (showReminderDialog && uiState.list != null) {
+        ReminderDialog(
+            currentReminderEpochMs = uiState.list!!.reminderAtEpochMs,
+            onSchedule = { epochMs ->
+                viewModel.scheduleReminder(epochMs)
+                showReminderDialog = false
+            },
+            onCancelReminder = {
+                viewModel.cancelReminder()
+                showReminderDialog = false
+            },
+            onPermissionDenied = {
+                showReminderDialog = false
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.reminder_permission_denied)
+                    )
+                }
+            },
+            onDismiss = { showReminderDialog = false }
         )
     }
 }

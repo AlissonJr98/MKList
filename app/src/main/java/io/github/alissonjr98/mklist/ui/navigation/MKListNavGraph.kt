@@ -1,6 +1,7 @@
 package io.github.alissonjr98.mklist.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -30,10 +31,19 @@ data object SettingsRoute
 fun MKListNavGraph(
     onboardingCompleted: Boolean,
     onCompleteOnboarding: () -> Unit,
+    initialListIdToOpen: Long? = null,
+    onConsumedInitialListId: () -> Unit = {},
     settingsUpdateSection: @Composable () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val startDestination: Any = if (onboardingCompleted) ListsRoute else OnboardingRoute
+
+    LaunchedEffect(initialListIdToOpen, onboardingCompleted) {
+        if (onboardingCompleted && initialListIdToOpen != null && initialListIdToOpen > 0L) {
+            navController.navigate(ListDetailRoute(initialListIdToOpen))
+            onConsumedInitialListId()
+        }
+    }
 
     NavHost(
         navController = navController,

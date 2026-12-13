@@ -1,5 +1,6 @@
 package io.github.alissonjr98.mklist
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.alissonjr98.mklist.data.reminder.ReminderNotificationHelper
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
 import io.github.alissonjr98.mklist.ui.AppViewModel
 import io.github.alissonjr98.mklist.ui.navigation.MKListNavGraph
@@ -21,8 +24,11 @@ import io.github.alissonjr98.mklist.ui.theme.MKListTheme
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
+    private val pendingOpenListId = mutableStateOf<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        extractNotificationListId(intent)
         enableEdgeToEdge()
         setContent {
             val appViewModel: AppViewModel = hiltViewModel()
@@ -41,7 +47,9 @@ class MainActivity : AppCompatActivity() {
                 if (appState.isReady) {
                     MKListNavGraph(
                         onboardingCompleted = appState.preferences.onboardingCompleted,
-                        onCompleteOnboarding = { appViewModel.completeOnboarding() }
+                        onCompleteOnboarding = { appViewModel.completeOnboarding() },
+                        initialListIdToOpen = pendingOpenListId.value,
+                        onConsumedInitialListId = { pendingOpenListId.value = null }
                     )
                 } else {
                     Surface(modifier = Modifier.fillMaxSize()) {
@@ -49,6 +57,18 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        extractNotificationListId(intent)
+    }
+
+    private fun extractNotificationListId(intent: Intent?) {
+        val listId = intent?.getLongExtra(ReminderNotificationHelper.EXTRA_LIST_ID, -1L) ?: -1L
+        if (listId > 0L) {
+            pendingOpenListId.value = listId
         }
     }
 }

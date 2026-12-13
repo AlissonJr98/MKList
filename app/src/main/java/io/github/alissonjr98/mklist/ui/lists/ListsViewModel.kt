@@ -7,6 +7,7 @@ import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.usecase.CreateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
@@ -46,6 +47,7 @@ sealed interface ListsUiEvent {
 @HiltViewModel
 class ListsViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
+    private val reminderScheduler: ReminderScheduler,
     private val createListUseCase: CreateShoppingListUseCase,
     private val renameListUseCase: RenameShoppingListUseCase,
     private val duplicateListUseCase: DuplicateShoppingListUseCase
@@ -125,7 +127,10 @@ class ListsViewModel @Inject constructor(
 
     fun deleteList(listId: Long) {
         viewModelScope.launch {
-            when (val result = runDomainAction { repository.deleteList(listId) }) {
+            when (val result = runDomainAction {
+                reminderScheduler.cancelReminder(listId)
+                repository.deleteList(listId)
+            }) {
                 is AppResult.Success -> _events.send(ListsUiEvent.ListDeleted)
                 is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
             }

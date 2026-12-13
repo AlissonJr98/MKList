@@ -193,6 +193,25 @@
     <string name="settings_section_about">About MKlist</string>
     <string name="settings_version_info">Version %1$s (code %2$d) • %3$s flavor</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
+    <!-- Reminders & Notifications (Stage 8) -->
+    <string name="reminder_channel_name">Shopping reminders</string>
+    <string name="reminder_channel_description">Scheduled notifications to remind you about your shopping lists.</string>
+    <string name="reminder_notification_title">Time to shop: %1$s</string>
+    <string name="reminder_notification_body_remaining">You have %1$d remaining items on this list.</string>
+    <string name="reminder_notification_body_generic">Tap to open your shopping list.</string>
+    <string name="reminder_menu_item">Reminder</string>
+    <string name="reminder_dialog_title">Schedule reminder</string>
+    <string name="reminder_current_label">Scheduled for: %1$s</string>
+    <string name="reminder_preset_1h">In 1 hour</string>
+    <string name="reminder_preset_today_18">Today at 18:00</string>
+    <string name="reminder_preset_tomorrow_9">Tomorrow at 09:00</string>
+    <string name="reminder_preset_custom">Choose date &amp; time…</string>
+    <string name="reminder_pick_time_title">Pick a time</string>
+    <string name="reminder_remove">Remove reminder</string>
+    <string name="reminder_snackbar_scheduled">Reminder set for %1$s</string>
+    <string name="reminder_snackbar_cancelled">Reminder removed</string>
+    <string name="reminder_permission_denied">Notification permission denied. Enable it in system settings to receive reminders.</string>
+
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>

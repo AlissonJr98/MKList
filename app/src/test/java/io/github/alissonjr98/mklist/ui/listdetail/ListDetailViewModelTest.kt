@@ -10,6 +10,7 @@ import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.SaveShoppingItemUseCase
 import io.github.alissonjr98.mklist.testutil.FakeHistoryRepository
+import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
 import io.github.alissonjr98.mklist.testutil.FakeUserPreferencesRepository
 import io.github.alissonjr98.mklist.testutil.MainDispatcherRule
@@ -34,6 +35,7 @@ class ListDetailViewModelTest {
     private lateinit var listRepo: FakeShoppingListRepository
     private lateinit var historyRepo: FakeHistoryRepository
     private lateinit var prefsRepo: FakeUserPreferencesRepository
+    private lateinit var reminderScheduler: FakeReminderScheduler
     private lateinit var viewModel: ListDetailViewModel
     private var listId: Long = 0L
 
@@ -42,6 +44,7 @@ class ListDetailViewModelTest {
         listRepo = FakeShoppingListRepository()
         historyRepo = FakeHistoryRepository()
         prefsRepo = FakeUserPreferencesRepository()
+        reminderScheduler = FakeReminderScheduler()
         listId = listRepo.createList("Churrasco")
 
         val calc = CalculateListTotalsUseCase()
@@ -50,6 +53,7 @@ class ListDetailViewModelTest {
             shoppingListRepository = listRepo,
             historyRepository = historyRepo,
             userPreferencesRepository = prefsRepo,
+            reminderScheduler = reminderScheduler,
             saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),
             renameShoppingListUseCase = RenameShoppingListUseCase(listRepo),
             calculateListTotalsUseCase = calc,
@@ -172,5 +176,21 @@ class ListDetailViewModelTest {
         assertEquals("Linguiça Toscana", viewModel.uiState.value.autocompleteSuggestions.first().displayName)
 
         collector.cancel()
+    }
+
+    @Test
+    fun scheduleAndCancelReminder_updatesRepositoryAndScheduler() = runTest {
+        val trigger = 9_999_999L
+        viewModel.scheduleReminder(trigger)
+
+        assertEquals(ListDetailUiEvent.ReminderScheduled(trigger), viewModel.events.first())
+        assertEquals(trigger, reminderScheduler.scheduled[listId])
+        assertEquals(trigger, listRepo.getListById(listId)?.reminderAtEpochMs)
+
+        viewModel.cancelReminder()
+
+        assertEquals(ListDetailUiEvent.ReminderCancelled, viewModel.events.first())
+        assertTrue(reminderScheduler.cancelled.contains(listId))
+        assertEquals(null, listRepo.getListById(listId)?.reminderAtEpochMs)
     }
 }
