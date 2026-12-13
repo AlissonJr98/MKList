@@ -76,6 +76,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -110,6 +111,7 @@ fun ListDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val darkTheme = LocalIsDarkTheme.current
 
@@ -132,14 +134,14 @@ fun ListDetailScreen(
                 }
                 is ListDetailUiEvent.ItemCheckedChanged -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
-                    val message = context.getString(
+                    val message = resources.getString(
                         if (event.newChecked) R.string.detail_snackbar_item_checked
                         else R.string.detail_snackbar_item_unchecked,
                         event.item.name
                     )
                     val result = snackbarHostState.showSnackbar(
                         message = message,
-                        actionLabel = context.getString(R.string.action_undo),
+                        actionLabel = resources.getString(R.string.action_undo),
                         duration = SnackbarDuration.Short
                     )
                     if (result == SnackbarResult.ActionPerformed) {
@@ -149,8 +151,8 @@ fun ListDetailScreen(
                 is ListDetailUiEvent.ItemDeleted -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
                     val result = snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.detail_snackbar_item_deleted, event.deletedItem.name),
-                        actionLabel = context.getString(R.string.action_undo),
+                        message = resources.getString(R.string.detail_snackbar_item_deleted, event.deletedItem.name),
+                        actionLabel = resources.getString(R.string.action_undo),
                         duration = SnackbarDuration.Short
                     )
                     if (result == SnackbarResult.ActionPerformed) {
@@ -160,13 +162,13 @@ fun ListDetailScreen(
                 is ListDetailUiEvent.CheckedItemsCleared -> {
                     if (event.clearedCount > 0) {
                         snackbarHostState.showSnackbar(
-                            context.getString(R.string.detail_snackbar_cleared, event.clearedCount)
+                            resources.getString(R.string.detail_snackbar_cleared, event.clearedCount)
                         )
                     }
                 }
                 is ListDetailUiEvent.ReminderScheduled -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(
+                        resources.getString(
                             R.string.reminder_snackbar_scheduled,
                             Formatters.formatDateTime(event.triggerAtEpochMs)
                         )
@@ -174,11 +176,11 @@ fun ListDetailScreen(
                 }
                 ListDetailUiEvent.ReminderCancelled -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.reminder_snackbar_cancelled)
+                        resources.getString(R.string.reminder_snackbar_cancelled)
                     )
                 }
                 is ListDetailUiEvent.ShowError -> {
-                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(context))
+                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(resources))
                 }
             }
         }
@@ -187,11 +189,11 @@ fun ListDetailScreen(
     fun shareList() {
         val shareText = viewModel.buildShareText(
             FormatShareListTextUseCase.Labels(
-                checkedSectionTitle = context.getString(R.string.detail_checked_section_plain),
-                estimatedTotalLabel = context.getString(R.string.detail_estimated_total),
-                checkedTotalLabel = context.getString(R.string.detail_checked_total),
-                categoryLabel = { context.getString(it.labelRes) },
-                unitLabel = { context.getString(it.shortLabelRes) },
+                checkedSectionTitle = resources.getString(R.string.detail_checked_section_plain),
+                estimatedTotalLabel = resources.getString(R.string.detail_estimated_total),
+                checkedTotalLabel = resources.getString(R.string.detail_checked_total),
+                categoryLabel = { resources.getString(it.labelRes) },
+                unitLabel = { resources.getString(it.shortLabelRes) },
                 formatQuantity = { Formatters.formatQuantity(it) },
                 formatCurrency = { Formatters.formatCurrencyCents(it) }
             )
@@ -204,7 +206,7 @@ fun ListDetailScreen(
         }
         runCatching {
             context.startActivity(
-                Intent.createChooser(sendIntent, context.getString(R.string.detail_share))
+                Intent.createChooser(sendIntent, resources.getString(R.string.detail_share))
             )
         }
     }
@@ -603,7 +605,7 @@ fun ListDetailScreen(
                 showReminderDialog = false
                 scope.launch {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.reminder_permission_denied)
+                        resources.getString(R.string.reminder_permission_denied)
                     )
                 }
             },

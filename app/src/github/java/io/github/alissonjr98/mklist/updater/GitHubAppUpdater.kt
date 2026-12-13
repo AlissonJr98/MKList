@@ -5,11 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.net.Uri
 import android.os.Build
 import android.os.StatFs
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.alissonjr98.mklist.BuildConfig
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
@@ -160,7 +160,7 @@ class GitHubAppUpdater @Inject constructor(
             _state.value = UpdateUiState.NeedsInstallPermission(tag)
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:${activity.packageName}")
+                "package:${activity.packageName}".toUri()
             )
             runCatching { activity.startActivity(settingsIntent) }
             return

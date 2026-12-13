@@ -59,7 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -93,7 +93,7 @@ fun ListsScreen(
     viewModel: ListsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var activeDialog by remember { mutableStateOf<ListDialogState?>(null) }
 
@@ -103,7 +103,7 @@ fun ListsScreen(
                 is ListsUiEvent.ListCreated -> onOpenList(event.listId)
                 is ListsUiEvent.ListDuplicated -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.lists_snackbar_duplicated)
+                        resources.getString(R.string.lists_snackbar_duplicated)
                     )
                 }
                 is ListsUiEvent.ListArchivedChanged -> {
@@ -112,15 +112,15 @@ fun ListsScreen(
                     } else {
                         R.string.lists_snackbar_unarchived
                     }
-                    snackbarHostState.showSnackbar(context.getString(res))
+                    snackbarHostState.showSnackbar(resources.getString(res))
                 }
                 ListsUiEvent.ListDeleted -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.lists_snackbar_deleted)
+                        resources.getString(R.string.lists_snackbar_deleted)
                     )
                 }
                 is ListsUiEvent.ShowError -> {
-                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(context))
+                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(resources))
                 }
             }
         }
@@ -466,14 +466,14 @@ fun ListNameDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var text by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     fun submit() {
         when (val result = InputValidators.validateListName(text)) {
             is AppResult.Success -> onConfirm(result.data)
-            is AppResult.Error -> errorMessage = result.error.toLocalizedMessage(context)
+            is AppResult.Error -> errorMessage = result.error.toLocalizedMessage(resources)
         }
     }
 

@@ -53,11 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -87,6 +89,7 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -130,12 +133,12 @@ fun SettingsScreen(
                 }
                 SettingsUiEvent.BackupExported -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.settings_backup_export_success)
+                        resources.getString(R.string.settings_backup_export_success)
                     )
                 }
                 is SettingsUiEvent.BackupRestored -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(
+                        resources.getString(
                             R.string.settings_backup_restore_success,
                             event.summary.listsRestored,
                             event.summary.itemsRestored
@@ -150,7 +153,7 @@ fun SettingsScreen(
                         BackupError.EmptyBackup -> R.string.settings_backup_error_empty
                         is BackupError.IoError -> R.string.settings_backup_error_io
                     }
-                    snackbarHostState.showSnackbar(context.getString(res))
+                    snackbarHostState.showSnackbar(resources.getString(res))
                 }
             }
         }
@@ -334,7 +337,7 @@ fun SettingsScreen(
             OutlinedButton(
                 onClick = {
                     runCatching {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+                        val intent = Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri())
                         context.startActivity(intent)
                     }
                 },
@@ -364,7 +367,7 @@ fun SettingsScreen(
                             }
                             if (readResult == null) {
                                 snackbarHostState.showSnackbar(
-                                    context.getString(R.string.settings_backup_error_too_large)
+                                    resources.getString(R.string.settings_backup_error_too_large)
                                 )
                             } else {
                                 viewModel.importBackupJson(readResult)

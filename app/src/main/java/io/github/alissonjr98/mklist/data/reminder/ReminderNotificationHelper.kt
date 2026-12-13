@@ -80,11 +80,21 @@ class ReminderNotificationHelper @Inject constructor(
             .setAutoCancel(true)
             .build()
 
-        runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        try {
             NotificationManagerCompat.from(context).notify(
                 NOTIFICATION_ID_BASE + listId.toInt(),
                 notification
             )
+        } catch (_: SecurityException) {
+            // Permissao revogada pelo usuario em tempo de execucao
         }
     }
 

@@ -54,7 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,7 +85,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val darkTheme = LocalIsDarkTheme.current
@@ -100,17 +100,17 @@ fun HistoryScreen(
             when (event) {
                 is HistoryUiEvent.ItemAddedToList -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.history_snackbar_item_added, event.itemName)
+                        resources.getString(R.string.history_snackbar_item_added, event.itemName)
                     )
                 }
                 is HistoryUiEvent.ListRecreated -> onOpenList(event.newListId)
                 HistoryUiEvent.HistoryCleared -> {
                     snackbarHostState.showSnackbar(
-                        context.getString(R.string.history_snackbar_cleared)
+                        resources.getString(R.string.history_snackbar_cleared)
                     )
                 }
                 is HistoryUiEvent.ShowError -> {
-                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(context))
+                    snackbarHostState.showSnackbar(event.error.toLocalizedMessage(resources))
                 }
             }
         }
@@ -216,7 +216,7 @@ fun HistoryScreen(
                                         when (uiState.activeLists.size) {
                                             0 -> scope.launch {
                                                 snackbarHostState.showSnackbar(
-                                                    context.getString(R.string.history_no_active_list)
+                                                    resources.getString(R.string.history_no_active_list)
                                                 )
                                             }
                                             1 -> viewModel.addFrequentItemToList(

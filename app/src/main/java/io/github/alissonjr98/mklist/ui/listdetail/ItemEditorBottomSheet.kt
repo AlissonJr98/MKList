@@ -38,7 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -79,7 +79,7 @@ fun ItemEditorBottomSheet(
         sortOrder: Int
     ) -> Unit
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val darkTheme = LocalIsDarkTheme.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -118,19 +118,19 @@ fun ItemEditorBottomSheet(
         val validName = when (val res = InputValidators.validateItemName(name)) {
             is AppResult.Success -> res.data
             is AppResult.Error -> {
-                nameError = res.error.toLocalizedMessage(context)
+                nameError = res.error.toLocalizedMessage(resources)
                 return
             }
         }
         val parsedQty = InputValidators.parseQuantity(quantityText)
         val validQty = if (parsedQty == null) {
-            quantityError = context.getString(R.string.error_invalid_quantity)
+            quantityError = resources.getString(R.string.error_invalid_quantity)
             return
         } else {
             when (val res = InputValidators.validateQuantity(parsedQty)) {
                 is AppResult.Success -> res.data
                 is AppResult.Error -> {
-                    quantityError = res.error.toLocalizedMessage(context)
+                    quantityError = res.error.toLocalizedMessage(resources)
                     return
                 }
             }
@@ -138,14 +138,14 @@ fun ItemEditorBottomSheet(
         val validPrice = when (val res = InputValidators.parsePriceToCents(priceText)) {
             is AppResult.Success -> res.data
             is AppResult.Error -> {
-                priceError = res.error.toLocalizedMessage(context)
+                priceError = res.error.toLocalizedMessage(resources)
                 return
             }
         }
         val validNote = when (val res = InputValidators.validateNote(note)) {
             is AppResult.Success -> res.data
             is AppResult.Error -> {
-                noteError = res.error.toLocalizedMessage(context)
+                noteError = res.error.toLocalizedMessage(resources)
                 return
             }
         }
