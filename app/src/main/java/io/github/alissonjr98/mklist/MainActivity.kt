@@ -17,12 +17,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.alissonjr98.mklist.data.reminder.ReminderNotificationHelper
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
+import io.github.alissonjr98.mklist.domain.updater.AppUpdater
 import io.github.alissonjr98.mklist.ui.AppViewModel
 import io.github.alissonjr98.mklist.ui.navigation.MKListNavGraph
 import io.github.alissonjr98.mklist.ui.theme.MKListTheme
+import io.github.alissonjr98.mklist.ui.updater.SettingsUpdateSection
+import io.github.alissonjr98.mklist.ui.updater.UpdateDialogHost
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var appUpdater: AppUpdater
 
     private val pendingOpenListId = mutableStateOf<Long?>(null)
 
@@ -30,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         extractNotificationListId(intent)
         enableEdgeToEdge()
+        appUpdater.onAppStarted(this)
         setContent {
             val appViewModel: AppViewModel = hiltViewModel()
             val appState by appViewModel.uiState.collectAsStateWithLifecycle()
@@ -49,8 +57,10 @@ class MainActivity : AppCompatActivity() {
                         onboardingCompleted = appState.preferences.onboardingCompleted,
                         onCompleteOnboarding = { appViewModel.completeOnboarding() },
                         initialListIdToOpen = pendingOpenListId.value,
-                        onConsumedInitialListId = { pendingOpenListId.value = null }
+                        onConsumedInitialListId = { pendingOpenListId.value = null },
+                        settingsUpdateSection = { SettingsUpdateSection(updater = appUpdater) }
                     )
+                    UpdateDialogHost(updater = appUpdater, activity = this)
                 } else {
                     Surface(modifier = Modifier.fillMaxSize()) {
                         Box(modifier = Modifier.fillMaxSize())

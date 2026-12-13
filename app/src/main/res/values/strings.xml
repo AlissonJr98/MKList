@@ -212,6 +212,37 @@
     <string name="reminder_snackbar_cancelled">Lembrete removido</string>
     <string name="reminder_permission_denied">Permissão de notificação negada. Ative nas configurações do sistema para receber lembretes.</string>
 
+    <!-- Atualizador automatico (Etapa 11) -->
+    <string name="updater_check_button">Verificar atualizações</string>
+    <string name="updater_checking">Verificando…</string>
+    <string name="updater_up_to_date">Você já está usando a versão mais recente do MKlist.</string>
+    <string name="updater_wifi_only_title">Baixar apenas no Wi-Fi</string>
+    <string name="updater_wifi_only_subtitle">Evita usar dados móveis ao baixar uma nova versão</string>
+    <string name="updater_available_title">Nova versão disponível (%1$s)</string>
+    <string name="updater_default_changelog">Melhorias gerais e correções de estabilidade.</string>
+    <string name="updater_action_update">Atualizar</string>
+    <string name="updater_action_later">Depois</string>
+    <string name="updater_action_ignore">Ignorar</string>
+    <string name="updater_action_install">Instalar agora</string>
+    <string name="updater_downloading_title">Baixando MKlist %1$s…</string>
+    <string name="updater_verifying_title">Verificando integridade</string>
+    <string name="updater_verifying_desc">Conferindo a assinatura SHA-256 do arquivo baixado antes da instalação…</string>
+    <string name="updater_permission_title">Permitir instalação pelo MKlist</string>
+    <string name="updater_permission_message">Para instalar atualizações diretamente do GitHub Releases, o Android pede que você ative "Permitir desta fonte" para o MKlist. Depois de ativar, volte e toque em Instalar.</string>
+    <string name="updater_permission_action">Abrir configurações</string>
+    <string name="updater_ready_title">Atualização %1$s verificada!</string>
+    <string name="updater_ready_message">A integridade SHA-256 foi confirmada. Toque em "Instalar agora" para concluir a atualização.</string>
+    <string name="updater_play_protect_note">Aviso: em apps instalados fora da Google Play, o Play Protect pode exibir um alerta padrão. O MKlist confere o hash SHA-256 oficial da release antes de instalar.</string>
+    <string name="updater_error_no_internet">Sem conexão com a internet. Tente novamente mais tarde.</string>
+    <string name="updater_error_rate_limited">Limite temporário da API do GitHub atingido. Aguarde alguns minutos e tente novamente.</string>
+    <string name="updater_error_no_release">Nenhuma versão publicada encontrada ainda no repositório.</string>
+    <string name="updater_error_missing_assets">A release encontrada não contém o APK ou o arquivo .sha256 de verificação.</string>
+    <string name="updater_error_storage">Espaço insuficiente no aparelho para baixar a atualização.</string>
+    <string name="updater_error_wifi_required">Conecte-se a uma rede Wi-Fi ou desative a opção "Baixar apenas no Wi-Fi".</string>
+    <string name="updater_error_checksum">Falha na verificação SHA-256! O arquivo foi descartado por segurança.</string>
+    <string name="updater_error_cancelled">Download cancelado.</string>
+    <string name="updater_error_unknown">Não foi possível concluir a atualização. Tente novamente.</string>
+
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>
