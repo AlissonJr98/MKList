@@ -149,8 +149,50 @@
     <string name="detail_move_up_cd">Mover %1$s para cima</string>
     <string name="detail_move_down_cd">Mover %1$s para baixo</string>
 
-    <!-- Placeholders temporarios (Etapa 7) -->
-    <string name="placeholder_stage7_settings">As configurações de tema, idioma, backup e atualizações serão construídas na Etapa 7.</string>
+    <!-- Onboarding (Etapa 7) -->
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_next">Próximo</string>
+    <string name="onboarding_start">Começar</string>
+    <string name="onboarding_page1_title">Organize por corredor</string>
+    <string name="onboarding_page1_desc">Crie várias listas e agrupe seus itens automaticamente por seção do supermercado para fazer compras mais rápido.</string>
+    <string name="onboarding_page2_title">Controle seu orçamento</string>
+    <string name="onboarding_page2_desc">Adicione preços opcionais e acompanhe o total estimado e o valor que já está no seu carrinho em tempo real.</string>
+    <string name="onboarding_page3_title">Privado e 100% offline</string>
+    <string name="onboarding_page3_desc">Suas listas ficam salvas apenas no seu aparelho, sem contas nem rastreamento. Faça backup em JSON quando quiser.</string>
+
+    <!-- Configuracoes (Etapa 7) -->
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_dynamic_colors_title">Cores dinâmicas (Material You)</string>
+    <string name="settings_dynamic_colors_subtitle">Adapta as cores do app ao papel de parede do Android 12+</string>
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_language_system">Sistema</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_section_lists">Listas</string>
+    <string name="settings_group_by_aisle_title">Agrupar por corredor</string>
+    <string name="settings_group_by_aisle_subtitle">Organiza os itens automaticamente por categoria de supermercado</string>
+    <string name="settings_section_backup">Backup e restauração</string>
+    <string name="settings_backup_description">Exporte ou restaure suas listas em formato JSON usando o seletor nativo do Android, sem pedir permissão de armazenamento.</string>
+    <string name="settings_backup_export">Exportar</string>
+    <string name="settings_backup_restore">Restaurar</string>
+    <string name="settings_backup_restore_confirm_title">Restaurar backup?</string>
+    <string name="settings_backup_restore_confirm_message">Suas listas atuais serão substituídas pelas listas do arquivo selecionado. Recomendamos exportar um backup antes.</string>
+    <string name="settings_backup_export_success">Backup JSON salvo com sucesso</string>
+    <string name="settings_backup_restore_success">Restaurado: %1$d listas e %2$d itens</string>
+    <string name="settings_backup_error_too_large">O arquivo selecionado é grande demais (máximo 5 MB).</string>
+    <string name="settings_backup_error_invalid_json">Arquivo inválido ou corrompido. Selecione um backup JSON gerado pelo MKlist.</string>
+    <string name="settings_backup_error_schema">Este backup foi criado por uma versão mais recente do MKlist.</string>
+    <string name="settings_backup_error_empty">O arquivo de backup não contém nenhuma lista.</string>
+    <string name="settings_backup_error_io">Não foi possível ler ou gravar o arquivo selecionado.</string>
+    <string name="settings_section_updates">Atualizações</string>
+    <string name="settings_update_channel_info">Canal ativo: %1$s</string>
+    <string name="settings_section_about">Sobre o MKlist</string>
+    <string name="settings_version_info">Versão %1$s (código %2$d) • Variante %3$s</string>
+    <string name="settings_privacy_policy">Política de Privacidade</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>

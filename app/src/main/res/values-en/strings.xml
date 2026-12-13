@@ -149,8 +149,50 @@
     <string name="detail_move_up_cd">Move %1$s up</string>
     <string name="detail_move_down_cd">Move %1$s down</string>
 
-    <!-- Temporary placeholder (Stage 7) -->
-    <string name="placeholder_stage7_settings">Theme, language, backup, and update settings will be built in Stage 7.</string>
+    <!-- Onboarding (Stage 7) -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page1_title">Shop by aisle</string>
+    <string name="onboarding_page1_desc">Create multiple lists and group items automatically by supermarket aisle so you finish shopping faster.</string>
+    <string name="onboarding_page2_title">Track your budget</string>
+    <string name="onboarding_page2_desc">Add optional prices and watch your estimated total and in-cart spending update in real time.</string>
+    <string name="onboarding_page3_title">Private &amp; 100% offline</string>
+    <string name="onboarding_page3_desc">Your lists stay solely on your device, with no accounts or tracking. Back up to JSON whenever you want.</string>
+
+    <!-- Settings (Stage 7) -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_colors_title">Dynamic colors (Material You)</string>
+    <string name="settings_dynamic_colors_subtitle">Adapts app colors to your Android 12+ wallpaper</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_section_lists">Lists</string>
+    <string name="settings_group_by_aisle_title">Group by aisle</string>
+    <string name="settings_group_by_aisle_subtitle">Automatically organizes items by supermarket category</string>
+    <string name="settings_section_backup">Backup &amp; restore</string>
+    <string name="settings_backup_description">Export or restore your lists as JSON using Android’s native file picker, with no storage permissions required.</string>
+    <string name="settings_backup_export">Export</string>
+    <string name="settings_backup_restore">Restore</string>
+    <string name="settings_backup_restore_confirm_title">Restore backup?</string>
+    <string name="settings_backup_restore_confirm_message">Your current lists will be replaced with the lists from the selected file. We recommend exporting a backup first.</string>
+    <string name="settings_backup_export_success">JSON backup saved successfully</string>
+    <string name="settings_backup_restore_success">Restored: %1$d lists and %2$d items</string>
+    <string name="settings_backup_error_too_large">The selected file is too large (maximum 5 MB).</string>
+    <string name="settings_backup_error_invalid_json">Invalid or corrupted file. Please select a JSON backup created by MKlist.</string>
+    <string name="settings_backup_error_schema">This backup was created by a newer version of MKlist.</string>
+    <string name="settings_backup_error_empty">The backup file contains no lists.</string>
+    <string name="settings_backup_error_io">Could not read or write the selected file.</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_update_channel_info">Active channel: %1$s</string>
+    <string name="settings_section_about">About MKlist</string>
+    <string name="settings_version_info">Version %1$s (code %2$d) • %3$s flavor</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
 </resources>

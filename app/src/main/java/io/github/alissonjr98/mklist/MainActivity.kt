@@ -5,7 +5,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,7 +38,16 @@ class MainActivity : AppCompatActivity() {
                 darkTheme = darkTheme,
                 dynamicColor = appState.preferences.dynamicColorsEnabled
             ) {
-                MKListNavGraph()
+                if (appState.isReady) {
+                    MKListNavGraph(
+                        onboardingCompleted = appState.preferences.onboardingCompleted,
+                        onCompleteOnboarding = { appViewModel.completeOnboarding() }
+                    )
+                } else {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.fillMaxSize())
+                    }
+                }
             }
         }
     }
