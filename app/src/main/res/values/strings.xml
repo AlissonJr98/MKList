@@ -323,6 +323,7 @@
     <string name="barcode_toggle_flash">Alternar lanterna</string>
     <string name="barcode_camera_permission_title">Precisamos da câmera para ler códigos</string>
     <string name="barcode_camera_permission_message">A câmera é usada apenas enquanto você escaneia um produto. Nenhuma imagem é enviada para fora do aparelho.</string>
+    <string name="barcode_camera_init_error">Não foi possível iniciar a câmera neste aparelho. Toque no ícone de teclado acima para digitar o código manualmente.</string>
     <string name="barcode_grant_camera_button">Permitir câmera</string>
     <string name="barcode_manual_input_button">Digitar código</string>
     <string name="barcode_manual_input_title">Digitar código de barras</string>

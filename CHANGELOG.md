@@ -4,6 +4,11 @@ Todas as mudanças relevantes do **MKlist** serão documentadas neste arquivo.
 
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-13
+### Corrigido
+- **Leitor de código de barras no build release (R8):** adicionadas regras ProGuard/R8 preservando os construtores de `ComponentRegistrar` (`BarcodeRegistrar`, `CommonComponentRegistrar`, `VisionCommonRegistrar`) e classes JNI do ML Kit / Barhopper que o R8 Full Mode removia no release.
+- **Estabilidade da câmera no diálogo:** alterado `PreviewView` para modo `COMPATIBLE` (`TextureView`), liberação segura do `ProcessCameraProvider` sem travar a thread principal e fallback amigável caso a câmera não inicialize.
+
 ## [1.2.0] - 2026-12-13
 ### Adicionado
 - **Nova Lista por Supermercado + Data automática + GPS:** ao criar uma lista, a data de hoje já vem preenchida automaticamente (com calendário opcional), o botão de GPS localiza supermercados próximos (via histórico offline por coordenada + OpenStreetMap gratuito), gera o nome automático (`Mercado • DD/MM/AAAA`), salva o mercado no histórico e oferece **Repetir última compra deste mercado** com 1 toque.

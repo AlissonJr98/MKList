@@ -323,6 +323,7 @@
     <string name="barcode_toggle_flash">Toggle flashlight</string>
     <string name="barcode_camera_permission_title">Camera access needed to scan barcodes</string>
     <string name="barcode_camera_permission_message">The camera is used only while scanning a product. No images are uploaded off your device.</string>
+    <string name="barcode_camera_init_error">Could not start the camera on this device. Tap the keyboard icon above to type the barcode manually.</string>
     <string name="barcode_grant_camera_button">Allow camera</string>
     <string name="barcode_manual_input_button">Type barcode</string>
     <string name="barcode_manual_input_title">Enter barcode</string>
