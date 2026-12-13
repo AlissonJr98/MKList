@@ -8,7 +8,7 @@ coreKtx = "1.19.1"
 appcompat = "1.8.0"
 activityCompose = "1.13.0"
 lifecycle = "2.11.1"
-composeBom = "2026.08.00"
+composeBom = "2026.12.00"
 navigationCompose = "2.10.0"
 
 # Arquitetura, Banco e Background
