@@ -76,7 +76,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private const val PRIVACY_POLICY_URL = "https://alissonjr98.github.io/MKList/privacy-policy"
+private const val PRIVACY_POLICY_URL = "https://alissonjr98.github.io/MKList/privacy-policy.html"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
