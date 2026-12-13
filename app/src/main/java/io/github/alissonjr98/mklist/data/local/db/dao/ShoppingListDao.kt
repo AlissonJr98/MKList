@@ -1,0 +1,58 @@
+package io.github.alissonjr98.mklist.data.local.db.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListWithItems
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ShoppingListDao {
+
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM shopping_lists
+        WHERE is_archived = :archived
+        ORDER BY sort_order ASC, updated_at_epoch_ms DESC
+        """
+    )
+    fun observeListsWithItems(archived: Boolean): Flow<List<ShoppingListWithItems>>
+
+    @Transaction
+    @Query("SELECT * FROM shopping_lists ORDER BY sort_order ASC, id ASC")
+    suspend fun getAllListsWithItems(): List<ShoppingListWithItems>
+
+    @Query("SELECT * FROM shopping_lists WHERE id = :listId")
+    fun observeById(listId: Long): Flow<ShoppingListEntity?>
+
+    @Query("SELECT * FROM shopping_lists WHERE id = :listId")
+    suspend fun getById(listId: Long): ShoppingListEntity?
+
+    @Query("SELECT COALESCE(MAX(sort_order), -1) FROM shopping_lists")
+    suspend fun getMaxSortOrder(): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(entity: ShoppingListEntity): Long
+
+    @Query("UPDATE shopping_lists SET name = :newName, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun rename(listId: Long, newName: String, updatedAt: Long)
+
+    @Query("UPDATE shopping_lists SET is_archived = :archived, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun setArchived(listId: Long, archived: Boolean, updatedAt: Long)
+
+    @Query("UPDATE shopping_lists SET reminder_at_epoch_ms = :reminderAtEpochMs, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?, updatedAt: Long)
+
+    @Query("UPDATE shopping_lists SET updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun touchUpdatedAt(listId: Long, updatedAt: Long)
+
+    @Query("DELETE FROM shopping_lists WHERE id = :listId")
+    suspend fun deleteById(listId: Long)
+
+    @Query("DELETE FROM shopping_lists")
+    suspend fun deleteAll()
+}

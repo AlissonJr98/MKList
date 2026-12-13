@@ -1,0 +1,37 @@
+package io.github.alissonjr98.mklist.data.local.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
+import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
+import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
+import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingItemEntity
+import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
+
+@Database(
+    entities = [
+        ShoppingListEntity::class,
+        ShoppingItemEntity::class,
+        ItemHistoryEntity::class,
+        PurchaseHistoryEntity::class,
+        PurchaseHistoryItemEntity::class
+    ],
+    version = 1,
+    exportSchema = true
+)
+@TypeConverters(MKListTypeConverters::class)
+abstract class MKListDatabase : RoomDatabase() {
+    abstract fun shoppingListDao(): ShoppingListDao
+    abstract fun shoppingItemDao(): ShoppingItemDao
+    abstract fun itemHistoryDao(): ItemHistoryDao
+    abstract fun purchaseHistoryDao(): PurchaseHistoryDao
+
+    companion object {
+        const val DATABASE_NAME = "mklist_database"
+    }
+}
