@@ -99,5 +99,15 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * Migracao v3 -> v4 (v1.3.0):
+     * - Adiciona campo opcional de desconto/clube de vantagens (`discount_cents`) em `shopping_lists`.
+     */
+    val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN discount_cents INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }

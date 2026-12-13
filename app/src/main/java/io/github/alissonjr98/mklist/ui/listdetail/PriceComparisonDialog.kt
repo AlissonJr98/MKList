@@ -63,6 +63,7 @@ fun PriceComparisonInlineCard(
     comparison: PriceComparison,
     currentTypedPriceCents: Long?,
     onUseLastPrice: (() -> Unit)? = null,
+    onViewTimeline: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val darkTheme = LocalIsDarkTheme.current
@@ -188,17 +189,28 @@ fun PriceComparisonInlineCard(
                 }
             }
 
-            if (onUseLastPrice != null && currentTypedPriceCents != comparison.lastPriceCents) {
-                TextButton(
-                    onClick = onUseLastPrice,
-                    modifier = Modifier.align(Alignment.End)
+            if ((onUseLastPrice != null && currentTypedPriceCents != comparison.lastPriceCents) ||
+                (onViewTimeline != null && comparison.recordsCount > 0)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text(
-                        stringResource(
-                            R.string.price_compare_use_last,
-                            Formatters.formatCurrencyCents(comparison.lastPriceCents)
-                        )
-                    )
+                    if (onViewTimeline != null && comparison.recordsCount > 0) {
+                        TextButton(onClick = onViewTimeline) {
+                            Text(stringResource(R.string.price_timeline_view_button))
+                        }
+                    }
+                    if (onUseLastPrice != null && currentTypedPriceCents != comparison.lastPriceCents) {
+                        TextButton(onClick = onUseLastPrice) {
+                            Text(
+                                stringResource(
+                                    R.string.price_compare_use_last,
+                                    Formatters.formatCurrencyCents(comparison.lastPriceCents)
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -67,11 +67,13 @@ import io.github.alissonjr98.mklist.domain.model.PurchaseRecord
 import io.github.alissonjr98.mklist.domain.usecase.InputValidators
 import io.github.alissonjr98.mklist.ui.components.EmptyState
 import io.github.alissonjr98.mklist.ui.components.Formatters
+import io.github.alissonjr98.mklist.ui.components.ItemThumbnail
 import io.github.alissonjr98.mklist.ui.components.accentColor
 import io.github.alissonjr98.mklist.ui.components.icon
 import io.github.alissonjr98.mklist.ui.components.labelRes
 import io.github.alissonjr98.mklist.ui.components.shortLabelRes
 import io.github.alissonjr98.mklist.ui.components.toLocalizedMessage
+import io.github.alissonjr98.mklist.ui.listdetail.ProductPriceTimelineDialog
 import io.github.alissonjr98.mklist.ui.lists.ListNameDialog
 import io.github.alissonjr98.mklist.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.launch
@@ -85,6 +87,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -158,6 +161,11 @@ fun HistoryScreen(
                     onClick = { viewModel.selectTab(HistoryTab.FREQUENT) },
                     text = { Text(stringResource(R.string.history_tab_frequent)) }
                 )
+                Tab(
+                    selected = uiState.selectedTab == HistoryTab.ANALYTICS,
+                    onClick = { viewModel.selectTab(HistoryTab.ANALYTICS) },
+                    text = { Text(stringResource(R.string.history_tab_analytics)) }
+                )
             }
 
             when {
@@ -192,6 +200,14 @@ fun HistoryScreen(
                         }
                     }
                 }
+                uiState.selectedTab == HistoryTab.ANALYTICS -> {
+                    SpendingAnalyticsTab(
+                        summary = uiState.analytics,
+                        onOpenProductTimeline = { productName ->
+                            viewModel.openProductTimeline(productName)
+                        }
+                    )
+                }
                 else -> {
                     if (uiState.frequentItems.isEmpty()) {
                         EmptyState(
@@ -212,6 +228,7 @@ fun HistoryScreen(
                                 FrequentItemCard(
                                     entry = entry,
                                     darkTheme = darkTheme,
+                                    onCardClick = { viewModel.openProductTimeline(entry.displayName) },
                                     onAddClick = {
                                         when (uiState.activeLists.size) {
                                             0 -> scope.launch {
@@ -306,6 +323,14 @@ fun HistoryScreen(
                     Text(stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    timelineState?.let { (productName, records) ->
+        ProductPriceTimelineDialog(
+            productName = productName,
+            records = records,
+            onDismiss = { viewModel.dismissProductTimeline() }
         )
     }
 
@@ -457,11 +482,13 @@ private fun PurchaseRecordCard(
 private fun FrequentItemCard(
     entry: ItemHistoryEntry,
     darkTheme: Boolean,
+    onCardClick: () -> Unit,
     onAddClick: () -> Unit
 ) {
-    val accent = entry.lastCategory.accentColor(darkTheme)
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onCardClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -472,11 +499,12 @@ private fun FrequentItemCard(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = entry.lastCategory.icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(24.dp)
+            ItemThumbnail(
+                itemName = entry.displayName,
+                category = entry.lastCategory,
+                photoPath = entry.photoPath,
+                darkTheme = darkTheme,
+                size = 40.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

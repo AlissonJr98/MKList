@@ -105,6 +105,10 @@ class FakeShoppingListRepository : ShoppingListRepository {
         lists.value = lists.value.map { if (it.id == listId) it.copy(budgetCents = budgetCents) else it }
     }
 
+    override suspend fun updateDiscount(listId: Long, discountCents: Long) {
+        lists.value = lists.value.map { if (it.id == listId) it.copy(discountCents = discountCents) else it }
+    }
+
     override suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?) {
         lists.value = lists.value.map { if (it.id == listId) it.copy(reminderAtEpochMs = reminderAtEpochMs) else it }
     }
@@ -207,6 +211,15 @@ class FakeHistoryRepository : HistoryRepository {
 
     override fun observePurchaseHistory(): Flow<List<PurchaseRecord>> = purchases
 
+    override fun observeAllPriceHistory(): Flow<List<PriceHistoryEntry>> = priceHistory
+
+    override suspend fun getPriceHistoryForItem(rawItemName: String): List<PriceHistoryEntry> {
+        val norm = TextNormalizer.normalizeItemName(rawItemName)
+        return priceHistory.value
+            .filter { it.normalizedName == norm }
+            .sortedByDescending { it.recordedAtEpochMs }
+    }
+
     override fun observeLatestPricesByNormalizedName(): Flow<Map<String, PriceHistoryEntry>> =
         priceHistory.map { entries ->
             entries.sortedByDescending { it.recordedAtEpochMs }
@@ -273,6 +286,17 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
     override suspend fun setGroupByCategory(enabled: Boolean) {
         state.value = state.value.copy(groupByCategory = enabled)
+    }
+
+    override suspend fun setKeepScreenOn(enabled: Boolean) {
+        state.value = state.value.copy(keepScreenOn = enabled)
+    }
+
+    override suspend fun toggleFavoriteCatalogId(productId: String) {
+        val current = state.value.favoriteCatalogIds
+        state.value = state.value.copy(
+            favoriteCatalogIds = if (current.contains(productId)) current - productId else current + productId
+        )
     }
 }
 

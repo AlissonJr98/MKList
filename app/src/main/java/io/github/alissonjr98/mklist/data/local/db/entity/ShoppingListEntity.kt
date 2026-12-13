@@ -29,6 +29,9 @@ data class ShoppingListEntity(
     @ColumnInfo(name = "budget_cents")
     val budgetCents: Long? = null,
 
+    @ColumnInfo(name = "discount_cents")
+    val discountCents: Long = 0L,
+
     @ColumnInfo(name = "supermarket_name")
     val supermarketName: String? = null,
 

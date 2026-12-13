@@ -3,9 +3,12 @@ package io.github.alissonjr98.mklist.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsSummary
+import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsUseCase
 import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
+import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecord
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
@@ -18,20 +21,23 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class HistoryTab { PURCHASES, FREQUENT }
+enum class HistoryTab { PURCHASES, FREQUENT, ANALYTICS }
 
 data class HistoryUiState(
     val selectedTab: HistoryTab = HistoryTab.PURCHASES,
     val purchases: List<PurchaseRecord> = emptyList(),
     val frequentItems: List<ItemHistoryEntry> = emptyList(),
     val activeLists: List<ShoppingListSummary> = emptyList(),
+    val analytics: SpendingAnalyticsSummary = SpendingAnalyticsSummary(),
     val isLoading: Boolean = true,
     val error: DomainError? = null
 )
@@ -48,10 +54,13 @@ class HistoryViewModel @Inject constructor(
     private val historyRepository: HistoryRepository,
     private val shoppingListRepository: ShoppingListRepository,
     private val saveShoppingItemUseCase: SaveShoppingItemUseCase,
-    private val recreateListFromPurchaseUseCase: RecreateListFromPurchaseUseCase
+    private val recreateListFromPurchaseUseCase: RecreateListFromPurchaseUseCase,
+    private val spendingAnalyticsUseCase: SpendingAnalyticsUseCase
 ) : ViewModel() {
 
     private val selectedTab = MutableStateFlow(HistoryTab.PURCHASES)
+    private val _timelineState = MutableStateFlow<Pair<String, List<PriceHistoryEntry>>?>(null)
+    val timelineState: StateFlow<Pair<String, List<PriceHistoryEntry>>?> = _timelineState.asStateFlow()
     private val _events = Channel<HistoryUiEvent>(Channel.BUFFERED)
     val events: Flow<HistoryUiEvent> = _events.receiveAsFlow()
 
@@ -59,13 +68,18 @@ class HistoryViewModel @Inject constructor(
         selectedTab,
         historyRepository.observePurchaseHistory(),
         historyRepository.observeFrequentItems(),
-        shoppingListRepository.observeListsWithSummary(archived = false)
-    ) { tab, purchases, frequentItems, activeLists ->
+        shoppingListRepository.observeListsWithSummary(archived = false),
+        historyRepository.observeAllPriceHistory().onStart { emit(emptyList()) }
+    ) { tab, purchases, frequentItems, activeLists, allPrices ->
         HistoryUiState(
             selectedTab = tab,
             purchases = purchases,
             frequentItems = frequentItems,
             activeLists = activeLists,
+            analytics = spendingAnalyticsUseCase.buildSummary(
+                purchases = purchases,
+                priceHistory = allPrices
+            ),
             isLoading = false,
             error = null
         )
@@ -87,6 +101,19 @@ class HistoryViewModel @Inject constructor(
 
     fun selectTab(tab: HistoryTab) {
         selectedTab.value = tab
+    }
+
+    fun openProductTimeline(productName: String) {
+        if (productName.isBlank()) return
+        viewModelScope.launch {
+            val records = runCatching { historyRepository.getPriceHistoryForItem(productName) }
+                .getOrDefault(emptyList())
+            _timelineState.value = productName to records
+        }
+    }
+
+    fun dismissProductTimeline() {
+        _timelineState.value = null
     }
 
     fun addFrequentItemToList(entry: ItemHistoryEntry, targetListId: Long) {

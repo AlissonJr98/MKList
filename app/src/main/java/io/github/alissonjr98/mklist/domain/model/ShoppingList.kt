@@ -6,6 +6,7 @@ data class ShoppingList(
     val isArchived: Boolean = false,
     val sortOrder: Int = 0,
     val budgetCents: Long? = null,
+    val discountCents: Long = 0L,
     val supermarketName: String? = null,
     val shoppingDateEpochMs: Long? = null,
     val reminderAtEpochMs: Long? = null,

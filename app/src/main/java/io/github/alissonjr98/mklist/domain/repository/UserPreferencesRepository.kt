@@ -12,4 +12,6 @@ interface UserPreferencesRepository {
     suspend fun setLanguage(language: AppLanguage)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setGroupByCategory(enabled: Boolean)
+    suspend fun setKeepScreenOn(enabled: Boolean)
+    suspend fun toggleFavoriteCatalogId(productId: String)
 }

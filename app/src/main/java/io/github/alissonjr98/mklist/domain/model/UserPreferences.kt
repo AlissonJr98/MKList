@@ -27,5 +27,7 @@ data class UserPreferences(
     val dynamicColorsEnabled: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val onboardingCompleted: Boolean = false,
-    val groupByCategory: Boolean = true
+    val groupByCategory: Boolean = true,
+    val keepScreenOn: Boolean = false,
+    val favoriteCatalogIds: Set<String> = emptySet()
 )

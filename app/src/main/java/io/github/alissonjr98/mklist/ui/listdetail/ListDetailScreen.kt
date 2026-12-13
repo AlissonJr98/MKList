@@ -1,6 +1,10 @@
 package io.github.alissonjr98.mklist.ui.listdetail
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,6 +36,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
@@ -69,6 +76,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,7 +89,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -120,11 +130,26 @@ fun ListDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isLookingUpBarcode by viewModel.isLookingUpBarcode.collectAsStateWithLifecycle()
     val scannedProductPrompt by viewModel.scannedProductPrompt.collectAsStateWithLifecycle()
+    val priceTimelineState by viewModel.priceTimelineState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
+    val haptic = LocalHapticFeedback.current
     val snackbarHostState = remember { SnackbarHostState() }
     val darkTheme = LocalIsDarkTheme.current
     val scope = rememberCoroutineScope()
+
+    // Modo "Nao apagar a tela" enquanto o usuario esta no corredor do mercado
+    DisposableEffect(uiState.keepScreenOn) {
+        val window = context.findActivity()?.window
+        if (uiState.keepScreenOn) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
 
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var isReorderMode by rememberSaveable { mutableStateOf(false) }
@@ -136,8 +161,12 @@ fun ListDetailScreen(
     var showClearCheckedDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
     var showBudgetDialog by remember { mutableStateOf(false) }
+    var showDiscountDialog by remember { mutableStateOf(false) }
     var showBarcodeScanner by remember { mutableStateOf(false) }
     var showUnitCalculator by remember { mutableStateOf(false) }
+    var showSmartImportDialog by remember { mutableStateOf(false) }
+    var launchVoiceImmediately by remember { mutableStateOf(false) }
+    var showCompletedDialog by remember { mutableStateOf(false) }
 
     val existingNormalizedNames = remember(uiState.allItems) {
         uiState.allItems.map { TextNormalizer.normalizeItemName(it.name) }.toSet()
@@ -156,6 +185,16 @@ fun ListDetailScreen(
                         message = resources.getString(R.string.catalog_snackbar_added, event.itemName),
                         duration = SnackbarDuration.Short
                     )
+                }
+                is ListDetailUiEvent.BatchItemsImported -> {
+                    snackbarHostState.showSnackbar(
+                        message = resources.getString(R.string.smart_import_snackbar, event.count),
+                        duration = SnackbarDuration.Short
+                    )
+                }
+                ListDetailUiEvent.ShoppingListCompleted -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    showCompletedDialog = true
                 }
                 is ListDetailUiEvent.ItemCheckedChanged -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
@@ -322,6 +361,44 @@ fun ListDetailScreen(
                                     }
                                 )
                                 DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.discount_menu_item)) },
+                                    leadingIcon = { Icon(Icons.Rounded.LocalOffer, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showDiscountDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.smart_import_menu_item)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        launchVoiceImmediately = false
+                                        showSmartImportDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (uiState.keepScreenOn) R.string.keep_screen_on_disable
+                                                else R.string.keep_screen_on_enable
+                                            )
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.LightMode,
+                                            contentDescription = null,
+                                            tint = if (uiState.keepScreenOn) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        viewModel.toggleKeepScreenOn()
+                                    }
+                                )
+                                DropdownMenuItem(
                                     text = { Text(stringResource(R.string.unit_calc_menu_item)) },
                                     leadingIcon = { Icon(Icons.Rounded.Balance, contentDescription = null) },
                                     onClick = {
@@ -411,7 +488,11 @@ fun ListDetailScreen(
         },
         bottomBar = {
             if (!uiState.isLoading && !uiState.notFound && uiState.allItems.isNotEmpty()) {
-                TotalsBottomBar(totals = uiState.totals)
+                TotalsBottomBar(
+                    totals = uiState.totals,
+                    discountCents = uiState.discountCents,
+                    onDiscountClick = { showDiscountDialog = true }
+                )
             }
         },
         floatingActionButton = {
@@ -651,7 +732,7 @@ fun ListDetailScreen(
         ScannedProductDialog(
             prompt = prompt,
             onDismiss = { viewModel.dismissBarcodeLookup() },
-            onConfirm = { name, qty, unit, category, priceCents, photoPath, markAsChecked ->
+            onConfirm = { name, qty, unit, category, priceCents, photoPath, markAsChecked, scanNext ->
                 viewModel.confirmScannedProduct(
                     name = name,
                     quantity = qty,
@@ -661,7 +742,56 @@ fun ListDetailScreen(
                     photoPath = photoPath,
                     markAsChecked = markAsChecked
                 )
+                if (scanNext) {
+                    showBarcodeScanner = true
+                }
             }
+        )
+    }
+
+    if (showSmartImportDialog) {
+        PasteOrVoiceImportDialog(
+            initialLaunchVoice = launchVoiceImmediately,
+            onImportItems = { items ->
+                viewModel.importParsedItems(items)
+                showSmartImportDialog = false
+            },
+            onDismiss = { showSmartImportDialog = false }
+        )
+    }
+
+    if (showDiscountDialog) {
+        DiscountEditorDialog(
+            currentDiscountCents = uiState.discountCents,
+            referenceTotalCents = uiState.totals.estimatedTotalCents,
+            onSaveDiscount = { cents ->
+                viewModel.updateDiscount(cents)
+                showDiscountDialog = false
+            },
+            onDismiss = { showDiscountDialog = false }
+        )
+    }
+
+    if (showCompletedDialog && uiState.list != null) {
+        ShoppingCompletedDialog(
+            listName = uiState.list!!.name,
+            itemsCount = uiState.totals.checkedItemsCount,
+            finalSpentCents = uiState.netCheckedTotalCents,
+            discountCents = uiState.discountCents,
+            budgetCents = uiState.budgetCents,
+            onFinishAndSaveHistory = {
+                viewModel.clearCheckedItems()
+                showCompletedDialog = false
+            },
+            onKeepInList = { showCompletedDialog = false }
+        )
+    }
+
+    priceTimelineState?.let { timeline ->
+        ProductPriceTimelineDialog(
+            productName = timeline.productName,
+            records = timeline.records,
+            onDismiss = { viewModel.dismissPriceTimeline() }
         )
     }
 
@@ -677,6 +807,7 @@ fun ListDetailScreen(
             suggestions = uiState.autocompleteSuggestions,
             catalogSuggestions = uiState.catalogSuggestions,
             priceComparison = uiState.editorPriceComparison,
+            onViewPriceTimeline = { productName -> viewModel.openPriceTimeline(productName) },
             onNameQueryChange = { viewModel.onAutocompleteQueryChange(it) },
             onDismiss = {
                 showEditorSheet = false
@@ -703,6 +834,10 @@ fun ListDetailScreen(
     if (showCatalogSheet) {
         CatalogQuickAddBottomSheet(
             existingItemNormalizedNames = existingNormalizedNames,
+            favoriteIds = uiState.favoriteCatalogIds,
+            restockSuggestions = uiState.restockSuggestions,
+            onToggleFavorite = { viewModel.toggleFavoriteCatalogId(it) },
+            onSelectRestockItem = { entry -> viewModel.quickAddFromRestock(entry) },
             onSelectProduct = { product, localizedName ->
                 viewModel.quickAddFromCatalog(product, localizedName)
             },
@@ -910,6 +1045,7 @@ private fun ShoppingItemCard(
 ) {
     val checkCd = stringResource(R.string.detail_checkbox_cd, item.name)
     val subtotal = item.subtotalCents()
+    val haptic = LocalHapticFeedback.current
 
     Surface(
         modifier = Modifier
@@ -929,7 +1065,10 @@ private fun ShoppingItemCard(
         ) {
             Checkbox(
                 checked = item.isChecked,
-                onCheckedChange = { onToggleChecked() },
+                onCheckedChange = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggleChecked()
+                },
                 modifier = Modifier.semantics { contentDescription = checkCd }
             )
 
@@ -985,7 +1124,10 @@ private fun ShoppingItemCard(
             if (!item.isChecked) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
-                        onClick = { onAdjustQuantity(-1.0) },
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onAdjustQuantity(-1.0)
+                        },
                         enabled = item.quantity > 1.0,
                         modifier = Modifier.size(38.dp)
                     ) {
@@ -996,7 +1138,10 @@ private fun ShoppingItemCard(
                         )
                     }
                     IconButton(
-                        onClick = { onAdjustQuantity(1.0) },
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onAdjustQuantity(1.0)
+                        },
                         modifier = Modifier.size(38.dp)
                     ) {
                         Icon(
@@ -1012,13 +1157,53 @@ private fun ShoppingItemCard(
 }
 
 @Composable
-private fun TotalsBottomBar(totals: ListTotals) {
+private fun TotalsBottomBar(
+    totals: ListTotals,
+    discountCents: Long = 0L,
+    onDiscountClick: () -> Unit = {}
+) {
+    val netEstimated = (totals.estimatedTotalCents - discountCents).coerceAtLeast(0L)
+    val netChecked = (totals.checkedTotalCents - discountCents).coerceAtLeast(0L)
+
     Surface(
         tonalElevation = 4.dp,
         shadowElevation = 4.dp
     ) {
         Column(modifier = Modifier.navigationBarsPadding()) {
             HorizontalDivider()
+            if (discountCents > 0L) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onDiscountClick)
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LocalOffer,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.discount_applied_label),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    Text(
+                        text = "- ${Formatters.formatCurrencyCents(discountCents)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1033,7 +1218,7 @@ private fun TotalsBottomBar(totals: ListTotals) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = Formatters.formatCurrencyCents(totals.estimatedTotalCents),
+                        text = Formatters.formatCurrencyCents(netEstimated),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1045,7 +1230,7 @@ private fun TotalsBottomBar(totals: ListTotals) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = Formatters.formatCurrencyCents(totals.checkedTotalCents),
+                        text = Formatters.formatCurrencyCents(netChecked),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -1054,4 +1239,10 @@ private fun TotalsBottomBar(totals: ListTotals) {
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
