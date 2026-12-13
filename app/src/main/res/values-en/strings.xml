@@ -1,12 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MKlist</string>
-    <string name="setup_welcome_title">Welcome to MKlist</string>
-    <string name="setup_welcome_subtitle">Project foundation configured with Jetpack Compose, Material 3, Hilt, and distribution flavors.</string>
-    <string name="setup_flavor_label">Active flavor: %1$s</string>
-    <string name="setup_version_label">Version: %1$s (code %2$d)</string>
-    <string name="setup_updater_label">Update channel: %1$s</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_history">History</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_clear">Clear</string>
+
+    <!-- Lists screen -->
+    <string name="lists_tab_active">Active</string>
+    <string name="lists_tab_archived">Archived</string>
+    <string name="lists_new_button">New list</string>
+    <string name="lists_create_title">New shopping list</string>
+    <string name="lists_rename_title">Rename list</string>
+    <string name="lists_duplicate_title">Duplicate list</string>
+    <string name="lists_name_label">List name</string>
+    <string name="lists_name_placeholder">e.g., Monthly groceries</string>
+    <string name="lists_copy_suffix">%1$s (copy)</string>
+    <string name="lists_delete_title">Delete list?</string>
+    <string name="lists_delete_message">The list "%1$s" and all of its items will be permanently deleted.</string>
+    <string name="lists_items_progress">%1$d/%2$d items</string>
+    <string name="lists_empty_active_title">No lists yet</string>
+    <string name="lists_empty_active_subtitle">Create your first shopping list to organize by aisle and track your estimated total.</string>
+    <string name="lists_empty_archived_title">No archived lists</string>
+    <string name="lists_empty_archived_subtitle">Archived lists stay saved here in case you want to review or restore them later.</string>
+    <string name="lists_snackbar_duplicated">List duplicated successfully</string>
+    <string name="lists_snackbar_archived">List archived</string>
+    <string name="lists_snackbar_unarchived">List moved to active</string>
+    <string name="lists_snackbar_deleted">List deleted</string>
+    <string name="lists_reminder_active">Reminder set</string>
+
+    <!-- List detail screen -->
+    <string name="detail_search_hint">Search items in list…</string>
+    <string name="detail_search_toggle">Search items</string>
+    <string name="detail_group_by_category">Group by aisle</string>
+    <string name="detail_ungroup">Show flat list</string>
+    <string name="detail_clear_checked">Clear bought items</string>
+    <string name="detail_clear_checked_title">Clear bought items?</string>
+    <string name="detail_clear_checked_message">The %1$d checked items will be removed from this list and saved to your purchase history.</string>
+    <string name="detail_share">Share list</string>
+    <string name="detail_add_item">Add item</string>
+    <string name="detail_checked_section">Bought (%1$d)</string>
+    <string name="detail_checked_section_plain">Bought</string>
+    <string name="detail_estimated_total">Estimated total</string>
+    <string name="detail_checked_total">In cart</string>
+    <string name="detail_items_remaining">%1$d left</string>
+    <string name="detail_empty_title">Your list is empty</string>
+    <string name="detail_empty_subtitle">Tap "Add item" to start adding groceries with category, quantity, and optional price.</string>
+    <string name="detail_search_empty_title">No matching items</string>
+    <string name="detail_search_empty_subtitle">Try another keyword or clear your search filter.</string>
+    <string name="detail_list_not_found">This list could not be found.</string>
+    <string name="detail_snackbar_item_checked">"%1$s" marked as bought</string>
+    <string name="detail_snackbar_item_unchecked">"%1$s" unmarked</string>
+    <string name="detail_snackbar_item_deleted">"%1$s" deleted</string>
+    <string name="detail_snackbar_cleared">%1$d items saved to history and cleared</string>
+    <string name="detail_swipe_check">Toggle bought status</string>
+    <string name="detail_swipe_delete">Delete item</string>
+    <string name="detail_checkbox_cd">Mark %1$s as bought</string>
+    <string name="detail_item_edit_cd">Edit %1$s</string>
+
+    <!-- Item editor sheet -->
+    <string name="item_editor_title_add">Add item</string>
+    <string name="item_editor_title_edit">Edit item</string>
+    <string name="item_editor_name_label">Item name</string>
+    <string name="item_editor_name_placeholder">e.g., Brown rice</string>
+    <string name="item_editor_suggestions_label">From your history</string>
+    <string name="item_editor_quantity_label">Quantity</string>
+    <string name="item_editor_decrease_qty">Decrease quantity</string>
+    <string name="item_editor_increase_qty">Increase quantity</string>
+    <string name="item_editor_unit_label">Unit</string>
+    <string name="item_editor_category_label">Category (aisle)</string>
+    <string name="item_editor_price_label">Estimated unit price (optional)</string>
+    <string name="item_editor_price_placeholder">0.00</string>
+    <string name="item_editor_note_label">Note (optional)</string>
+    <string name="item_editor_note_placeholder">e.g., preferred brand or ripeness</string>
+
+    <!-- Supermarket categories -->
+    <string name="category_produce">Produce</string>
+    <string name="category_bakery">Bakery</string>
+    <string name="category_butcher">Butcher</string>
+    <string name="category_dairy">Dairy</string>
+    <string name="category_beverages">Beverages</string>
+    <string name="category_grocery">Pantry</string>
+    <string name="category_frozen">Frozen</string>
+    <string name="category_cleaning">Cleaning</string>
+    <string name="category_hygiene">Personal Care</string>
+    <string name="category_pet">Pet</string>
+    <string name="category_other">Other</string>
+
+    <!-- Units -->
+    <string name="unit_unit">pc</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_gram">g</string>
+    <string name="unit_liter">L</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_pack">pack</string>
+    <string name="unit_box">box</string>
+
+    <!-- Validation errors -->
+    <string name="error_list_name_empty">Please enter a name for the list.</string>
+    <string name="error_list_name_too_long">List name can be at most %1$d characters.</string>
+    <string name="error_item_name_empty">Please enter the item name.</string>
+    <string name="error_item_name_too_long">Item name can be at most %1$d characters.</string>
+    <string name="error_invalid_quantity">Please enter a quantity greater than zero.</string>
+    <string name="error_invalid_price">Please enter a valid price (e.g., 12.50).</string>
+    <string name="error_note_too_long">Note can be at most %1$d characters.</string>
+    <string name="error_list_not_found">The selected list no longer exists.</string>
+    <string name="error_unexpected">An unexpected error occurred. Please try again.</string>
+
+    <!-- Temporary placeholders (Stages 6 & 7) -->
+    <string name="placeholder_stage6_history">Purchase history and frequent items will be built in Stage 6.</string>
+    <string name="placeholder_stage7_settings">Theme, language, backup, and update settings will be built in Stage 7.</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
-    <string name="setup_status_ready">Ready for Stage 3 (Room Data Layer)</string>
 </resources>

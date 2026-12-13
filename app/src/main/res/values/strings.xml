@@ -1,12 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MKlist</string>
-    <string name="setup_welcome_title">Bem-vindo ao MKlist</string>
-    <string name="setup_welcome_subtitle">Base do projeto configurada com Jetpack Compose, Material 3, Hilt e variantes de distribuição.</string>
-    <string name="setup_flavor_label">Variante ativa: %1$s</string>
-    <string name="setup_version_label">Versão: %1$s (código %2$d)</string>
-    <string name="setup_updater_label">Canal de atualização: %1$s</string>
+
+    <!-- Acoes comuns -->
+    <string name="action_back">Voltar</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_rename">Renomear</string>
+    <string name="action_duplicate">Duplicar</string>
+    <string name="action_archive">Arquivar</string>
+    <string name="action_unarchive">Desarquivar</string>
+    <string name="action_undo">Desfazer</string>
+    <string name="action_more_options">Mais opções</string>
+    <string name="action_history">Histórico</string>
+    <string name="action_settings">Configurações</string>
+    <string name="action_clear">Limpar</string>
+
+    <!-- Tela de Listas -->
+    <string name="lists_tab_active">Ativas</string>
+    <string name="lists_tab_archived">Arquivadas</string>
+    <string name="lists_new_button">Nova lista</string>
+    <string name="lists_create_title">Nova lista de compras</string>
+    <string name="lists_rename_title">Renomear lista</string>
+    <string name="lists_duplicate_title">Duplicar lista</string>
+    <string name="lists_name_label">Nome da lista</string>
+    <string name="lists_name_placeholder">Ex.: Mercado do mês</string>
+    <string name="lists_copy_suffix">%1$s (cópia)</string>
+    <string name="lists_delete_title">Excluir lista?</string>
+    <string name="lists_delete_message">A lista "%1$s" e todos os seus itens serão excluídos permanentemente.</string>
+    <string name="lists_items_progress">%1$d/%2$d itens</string>
+    <string name="lists_empty_active_title">Nenhuma lista por aqui</string>
+    <string name="lists_empty_active_subtitle">Crie sua primeira lista de compras para organizar tudo por corredor e acompanhar o total.</string>
+    <string name="lists_empty_archived_title">Nenhuma lista arquivada</string>
+    <string name="lists_empty_archived_subtitle">Listas arquivadas ficam guardadas aqui caso você queira consultá-las ou reativá-las depois.</string>
+    <string name="lists_snackbar_duplicated">Lista duplicada com sucesso</string>
+    <string name="lists_snackbar_archived">Lista arquivada</string>
+    <string name="lists_snackbar_unarchived">Lista movida para ativas</string>
+    <string name="lists_snackbar_deleted">Lista excluída</string>
+    <string name="lists_reminder_active">Lembrete ativo</string>
+
+    <!-- Tela de Detalhes da Lista -->
+    <string name="detail_search_hint">Buscar itens na lista…</string>
+    <string name="detail_search_toggle">Buscar itens</string>
+    <string name="detail_group_by_category">Agrupar por corredor</string>
+    <string name="detail_ungroup">Mostrar lista simples</string>
+    <string name="detail_clear_checked">Limpar comprados</string>
+    <string name="detail_clear_checked_title">Limpar itens comprados?</string>
+    <string name="detail_clear_checked_message">Os %1$d itens marcados serão removidos desta lista e salvos no seu histórico de compras.</string>
+    <string name="detail_share">Compartilhar lista</string>
+    <string name="detail_add_item">Adicionar item</string>
+    <string name="detail_checked_section">Comprados (%1$d)</string>
+    <string name="detail_checked_section_plain">Comprados</string>
+    <string name="detail_estimated_total">Total estimado</string>
+    <string name="detail_checked_total">No carrinho</string>
+    <string name="detail_items_remaining">%1$d restantes</string>
+    <string name="detail_empty_title">Sua lista está vazia</string>
+    <string name="detail_empty_subtitle">Toque em "Adicionar item" para montar suas compras com categoria, quantidade e preço opcional.</string>
+    <string name="detail_search_empty_title">Nenhum item encontrado</string>
+    <string name="detail_search_empty_subtitle">Tente buscar por outro termo ou limpe o filtro.</string>
+    <string name="detail_list_not_found">Esta lista não foi encontrada.</string>
+    <string name="detail_snackbar_item_checked">"%1$s" marcado como comprado</string>
+    <string name="detail_snackbar_item_unchecked">"%1$s" desmarcado</string>
+    <string name="detail_snackbar_item_deleted">"%1$s" excluído</string>
+    <string name="detail_snackbar_cleared">%1$d itens salvos no histórico e removidos</string>
+    <string name="detail_swipe_check">Marcar ou desmarcar item</string>
+    <string name="detail_swipe_delete">Excluir item</string>
+    <string name="detail_checkbox_cd">Marcar %1$s como comprado</string>
+    <string name="detail_item_edit_cd">Editar %1$s</string>
+
+    <!-- Editor de Item (BottomSheet) -->
+    <string name="item_editor_title_add">Adicionar item</string>
+    <string name="item_editor_title_edit">Editar item</string>
+    <string name="item_editor_name_label">Nome do item</string>
+    <string name="item_editor_name_placeholder">Ex.: Arroz integral</string>
+    <string name="item_editor_suggestions_label">Sugestões do seu histórico</string>
+    <string name="item_editor_quantity_label">Quantidade</string>
+    <string name="item_editor_decrease_qty">Diminuir quantidade</string>
+    <string name="item_editor_increase_qty">Aumentar quantidade</string>
+    <string name="item_editor_unit_label">Unidade</string>
+    <string name="item_editor_category_label">Categoria (corredor)</string>
+    <string name="item_editor_price_label">Preço unitário estimado (opcional)</string>
+    <string name="item_editor_price_placeholder">0,00</string>
+    <string name="item_editor_note_label">Observação (opcional)</string>
+    <string name="item_editor_note_placeholder">Ex.: marca preferida ou ponto de maturação</string>
+
+    <!-- Categorias de supermercado -->
+    <string name="category_produce">Hortifruti</string>
+    <string name="category_bakery">Padaria</string>
+    <string name="category_butcher">Açougue</string>
+    <string name="category_dairy">Laticínios</string>
+    <string name="category_beverages">Bebidas</string>
+    <string name="category_grocery">Mercearia</string>
+    <string name="category_frozen">Congelados</string>
+    <string name="category_cleaning">Limpeza</string>
+    <string name="category_hygiene">Higiene</string>
+    <string name="category_pet">Pet</string>
+    <string name="category_other">Outros</string>
+
+    <!-- Unidades -->
+    <string name="unit_unit">un</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_gram">g</string>
+    <string name="unit_liter">L</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_pack">pacote</string>
+    <string name="unit_box">caixa</string>
+
+    <!-- Mensagens de erro de validacao -->
+    <string name="error_list_name_empty">Informe um nome para a lista.</string>
+    <string name="error_list_name_too_long">O nome da lista pode ter no máximo %1$d caracteres.</string>
+    <string name="error_item_name_empty">Informe o nome do item.</string>
+    <string name="error_item_name_too_long">O nome do item pode ter no máximo %1$d caracteres.</string>
+    <string name="error_invalid_quantity">Informe uma quantidade maior que zero.</string>
+    <string name="error_invalid_price">Informe um preço válido (ex.: 12,50).</string>
+    <string name="error_note_too_long">A observação pode ter no máximo %1$d caracteres.</string>
+    <string name="error_list_not_found">A lista selecionada não existe mais.</string>
+    <string name="error_unexpected">Ocorreu um erro inesperado. Tente novamente.</string>
+
+    <!-- Placeholders temporarios (Etapas 6 e 7) -->
+    <string name="placeholder_stage6_history">O histórico de compras e itens frequentes será construído na Etapa 6.</string>
+    <string name="placeholder_stage7_settings">As configurações de tema, idioma, backup e atualizações serão construídas na Etapa 7.</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
-    <string name="setup_status_ready">Pronto para a Etapa 3 (Camada de Dados com Room)</string>
 </resources>
