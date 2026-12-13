@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MKlist</string>
+    <string name="setup_welcome_title">Welcome to MKlist</string>
+    <string name="setup_welcome_subtitle">Project foundation configured with Jetpack Compose, Material 3, Hilt, and distribution flavors.</string>
+    <string name="setup_flavor_label">Active flavor: %1$s</string>
+    <string name="setup_version_label">Version: %1$s (code %2$d)</string>
+    <string name="setup_updater_label">Update channel: %1$s</string>
+    <string name="setup_updater_github">GitHub Releases</string>
+    <string name="setup_updater_play">Google Play In-App Updates</string>
+    <string name="setup_status_ready">Ready for Stage 3 (Room Data Layer)</string>
+</resources>

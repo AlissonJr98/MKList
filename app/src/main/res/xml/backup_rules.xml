@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Inclui o banco local e preferencias de usuario no backup do sistema (Android <= 11) -->
+    <include domain="database" path="mklist_database" />
+    <include domain="file" path="datastore/user_preferences.preferences_pb" />
+    <!-- Nunca incluir cache ou arquivos temporarios de APK -->
+    <exclude domain="file" path="updates/" />
+</full-backup-content>

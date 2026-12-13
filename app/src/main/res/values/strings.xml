@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MKlist</string>
+    <string name="setup_welcome_title">Bem-vindo ao MKlist</string>
+    <string name="setup_welcome_subtitle">Base do projeto configurada com Jetpack Compose, Material 3, Hilt e variantes de distribuição.</string>
+    <string name="setup_flavor_label">Variante ativa: %1$s</string>
+    <string name="setup_version_label">Versão: %1$s (código %2$d)</string>
+    <string name="setup_updater_label">Canal de atualização: %1$s</string>
+    <string name="setup_updater_github">GitHub Releases</string>
+    <string name="setup_updater_play">Google Play In-App Updates</string>
+    <string name="setup_status_ready">Pronto para a Etapa 3 (Camada de Dados com Room)</string>
+</resources>

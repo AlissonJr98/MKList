@@ -1,0 +1,30 @@
+# Arquivos gerados pelo Gradle e Android Studio
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Chaves de assinatura e segredos (NUNCA enviar para o Git!)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+google-services.json
+service-account*.json
+
+# Logs e arquivos temporarios
+*.log
+*.tmp
+hs_err_pid*.log
