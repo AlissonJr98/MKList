@@ -1,0 +1,176 @@
+package io.github.alissonjr98.mklist.ui.listdetail
+
+import androidx.lifecycle.SavedStateHandle
+import io.github.alissonjr98.mklist.domain.model.DomainError
+import io.github.alissonjr98.mklist.domain.model.ItemCategory
+import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
+import io.github.alissonjr98.mklist.domain.model.ItemUnit
+import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
+import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
+import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
+import io.github.alissonjr98.mklist.domain.usecase.SaveShoppingItemUseCase
+import io.github.alissonjr98.mklist.testutil.FakeHistoryRepository
+import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
+import io.github.alissonjr98.mklist.testutil.FakeUserPreferencesRepository
+import io.github.alissonjr98.mklist.testutil.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ListDetailViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private lateinit var listRepo: FakeShoppingListRepository
+    private lateinit var historyRepo: FakeHistoryRepository
+    private lateinit var prefsRepo: FakeUserPreferencesRepository
+    private lateinit var viewModel: ListDetailViewModel
+    private var listId: Long = 0L
+
+    @Before
+    fun setup() = runTest {
+        listRepo = FakeShoppingListRepository()
+        historyRepo = FakeHistoryRepository()
+        prefsRepo = FakeUserPreferencesRepository()
+        listId = listRepo.createList("Churrasco")
+
+        val calc = CalculateListTotalsUseCase()
+        viewModel = ListDetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(ListDetailViewModel.ARG_LIST_ID to listId)),
+            shoppingListRepository = listRepo,
+            historyRepository = historyRepo,
+            userPreferencesRepository = prefsRepo,
+            saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),
+            renameShoppingListUseCase = RenameShoppingListUseCase(listRepo),
+            calculateListTotalsUseCase = calc,
+            formatShareListTextUseCase = FormatShareListTextUseCase(calc)
+        )
+    }
+
+    @Test
+    fun saveItem_andAccentInsensitiveSearch_filtersItemsAndUpdatesTotals() = runTest {
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        viewModel.saveItem(
+            rawName = "Pão de Alho",
+            quantity = 2.0,
+            unit = ItemUnit.PACK,
+            category = ItemCategory.BAKERY,
+            estimatedPriceCents = 1500L,
+            rawNote = "tradicional"
+        )
+        viewModel.saveItem(
+            rawName = "Carvão",
+            quantity = 1.0,
+            unit = ItemUnit.PACK,
+            category = ItemCategory.OTHER,
+            estimatedPriceCents = 2500L,
+            rawNote = ""
+        )
+
+        assertEquals(2, viewModel.uiState.value.uncheckedItems.size)
+        assertEquals(5500L, viewModel.uiState.value.totals.estimatedTotalCents)
+
+        // Busca sem acento deve encontrar "Pão de Alho"
+        viewModel.onSearchQueryChange("pao")
+        assertEquals(1, viewModel.uiState.value.uncheckedItems.size)
+        assertEquals("Pão de Alho", viewModel.uiState.value.uncheckedItems.first().name)
+        // Totais continuam refletindo a lista completa
+        assertEquals(5500L, viewModel.uiState.value.totals.estimatedTotalCents)
+
+        collector.cancel()
+    }
+
+    @Test
+    fun saveItem_withBlankNameEmitsValidationError() = runTest {
+        viewModel.saveItem(
+            rawName = "",
+            quantity = 1.0,
+            unit = ItemUnit.UNIT,
+            category = ItemCategory.OTHER,
+            estimatedPriceCents = null,
+            rawNote = ""
+        )
+
+        val event = viewModel.events.first()
+        assertEquals(ListDetailUiEvent.ShowError(DomainError.ItemNameEmpty), event)
+    }
+
+    @Test
+    fun toggleDeleteUndoAndClearChecked_workEndToEnd() = runTest {
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        viewModel.saveItem(
+            rawName = "Picanha",
+            quantity = 2.0,
+            unit = ItemUnit.KG,
+            category = ItemCategory.BUTCHER,
+            estimatedPriceCents = 7000L,
+            rawNote = ""
+        )
+        assertEquals(ListDetailUiEvent.ItemSaved, viewModel.events.first())
+
+        val item = viewModel.uiState.value.uncheckedItems.first()
+        viewModel.toggleItemChecked(item)
+        assertTrue(viewModel.events.first() is ListDetailUiEvent.ItemCheckedChanged)
+        assertEquals(1, viewModel.uiState.value.checkedItems.size)
+        assertEquals(14000L, viewModel.uiState.value.totals.checkedTotalCents)
+
+        viewModel.deleteItem(viewModel.uiState.value.checkedItems.first())
+        val deleteEvent = viewModel.events.first() as ListDetailUiEvent.ItemDeleted
+        assertEquals(0, viewModel.uiState.value.allItems.size)
+
+        viewModel.undoDeleteItem(deleteEvent.deletedItem)
+        assertEquals(1, viewModel.uiState.value.checkedItems.size)
+
+        viewModel.clearCheckedItems()
+        val clearedEvent = viewModel.events.first() as ListDetailUiEvent.CheckedItemsCleared
+        assertEquals(1, clearedEvent.clearedCount)
+        assertEquals(0, viewModel.uiState.value.allItems.size)
+        assertEquals(1, listRepo.purchases.value.size)
+
+        collector.cancel()
+    }
+
+    @Test
+    fun autocompleteQuery_debouncesAndReturnsMatchingHistoryEntries() = runTest {
+        historyRepo.historyEntries.value = listOf(
+            ItemHistoryEntry(
+                id = 1L,
+                normalizedName = "linguica toscana",
+                displayName = "Linguiça Toscana",
+                lastCategory = ItemCategory.BUTCHER,
+                lastUnit = ItemUnit.KG,
+                lastPriceCents = 2490L,
+                usageCount = 5,
+                lastUsedEpochMs = 1000L
+            )
+        )
+
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        viewModel.onAutocompleteQueryChange("ling")
+        advanceTimeBy(200L)
+
+        assertEquals(1, viewModel.uiState.value.autocompleteSuggestions.size)
+        assertEquals("Linguiça Toscana", viewModel.uiState.value.autocompleteSuggestions.first().displayName)
+
+        collector.cancel()
+    }
+}

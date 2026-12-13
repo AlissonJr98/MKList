@@ -1,0 +1,134 @@
+package io.github.alissonjr98.mklist.ui.lists
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alissonjr98.mklist.domain.model.AppResult
+import io.github.alissonjr98.mklist.domain.model.DomainError
+import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
+import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
+import io.github.alissonjr98.mklist.domain.usecase.CreateShoppingListUseCase
+import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
+import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+enum class ListsTab { ACTIVE, ARCHIVED }
+
+data class ListsUiState(
+    val selectedTab: ListsTab = ListsTab.ACTIVE,
+    val lists: List<ShoppingListSummary> = emptyList(),
+    val isLoading: Boolean = true,
+    val error: DomainError? = null
+)
+
+sealed interface ListsUiEvent {
+    data class ListCreated(val listId: Long) : ListsUiEvent
+    data class ListDuplicated(val newListId: Long) : ListsUiEvent
+    data class ListArchivedChanged(val listId: Long, val archived: Boolean) : ListsUiEvent
+    data object ListDeleted : ListsUiEvent
+    data class ShowError(val error: DomainError) : ListsUiEvent
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ListsViewModel @Inject constructor(
+    private val repository: ShoppingListRepository,
+    private val createListUseCase: CreateShoppingListUseCase,
+    private val renameListUseCase: RenameShoppingListUseCase,
+    private val duplicateListUseCase: DuplicateShoppingListUseCase
+) : ViewModel() {
+
+    private val selectedTab = MutableStateFlow(ListsTab.ACTIVE)
+    private val _events = Channel<ListsUiEvent>(Channel.BUFFERED)
+    val events: Flow<ListsUiEvent> = _events.receiveAsFlow()
+
+    val uiState: StateFlow<ListsUiState> = selectedTab
+        .flatMapLatest { tab ->
+            repository.observeListsWithSummary(archived = tab == ListsTab.ARCHIVED)
+                .map { summaries ->
+                    ListsUiState(
+                        selectedTab = tab,
+                        lists = summaries,
+                        isLoading = false,
+                        error = null
+                    )
+                }
+                .catch { throwable ->
+                    emit(
+                        ListsUiState(
+                            selectedTab = tab,
+                            lists = emptyList(),
+                            isLoading = false,
+                            error = DomainError.Unexpected(throwable)
+                        )
+                    )
+                }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ListsUiState()
+        )
+
+    fun selectTab(tab: ListsTab) {
+        selectedTab.value = tab
+    }
+
+    fun createList(rawName: String) {
+        viewModelScope.launch {
+            when (val result = createListUseCase(rawName)) {
+                is AppResult.Success -> _events.send(ListsUiEvent.ListCreated(result.data))
+                is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun renameList(listId: Long, rawNewName: String) {
+        viewModelScope.launch {
+            when (val result = renameListUseCase(listId, rawNewName)) {
+                is AppResult.Success -> Unit
+                is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun duplicateList(sourceListId: Long, rawNewName: String) {
+        viewModelScope.launch {
+            when (val result = duplicateListUseCase(sourceListId, rawNewName)) {
+                is AppResult.Success -> _events.send(ListsUiEvent.ListDuplicated(result.data))
+                is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun setArchived(listId: Long, archived: Boolean) {
+        viewModelScope.launch {
+            when (val result = runDomainAction { repository.setArchived(listId, archived) }) {
+                is AppResult.Success -> _events.send(ListsUiEvent.ListArchivedChanged(listId, archived))
+                is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun deleteList(listId: Long) {
+        viewModelScope.launch {
+            when (val result = runDomainAction { repository.deleteList(listId) }) {
+                is AppResult.Success -> _events.send(ListsUiEvent.ListDeleted)
+                is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
+            }
+        }
+    }
+}

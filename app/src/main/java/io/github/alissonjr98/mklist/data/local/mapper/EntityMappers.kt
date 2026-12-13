@@ -117,8 +117,5 @@ fun PurchaseHistoryItemEntity.toDomain(): PurchaseRecordItem = PurchaseRecordIte
     priceCents = priceCents
 )
 
-fun safeAddCents(current: Long, delta: Long): Long {
-    val safeDelta = delta.coerceAtLeast(0L)
-    val max = ShoppingItem.MAX_SAFE_TOTAL_CENTS
-    return if (current >= max - safeDelta) max else current + safeDelta
-}
+fun safeAddCents(current: Long, delta: Long): Long =
+    ShoppingItem.safeAddCents(current, delta)

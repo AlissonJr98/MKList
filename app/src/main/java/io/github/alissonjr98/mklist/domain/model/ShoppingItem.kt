@@ -32,5 +32,14 @@ data class ShoppingItem(
 
     companion object {
         const val MAX_SAFE_TOTAL_CENTS: Long = 999_999_999_99L // ~R$ 999 milhoes
+
+        fun safeAddCents(current: Long, delta: Long): Long {
+            val safeDelta = delta.coerceAtLeast(0L)
+            return if (current >= MAX_SAFE_TOTAL_CENTS - safeDelta) {
+                MAX_SAFE_TOTAL_CENTS
+            } else {
+                current + safeDelta
+            }
+        }
     }
 }
