@@ -68,7 +68,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -328,45 +330,77 @@ private fun CameraBarcodePreview(
     onCameraBound: (Camera) -> Unit,
     onBarcodeScanned: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val alreadyScanned = remember { AtomicBoolean(false) }
+    val isDisposed = remember { AtomicBoolean(false) }
 
     val analyzerExecutor = remember { Executors.newSingleThreadExecutor() }
-    val barcodeScanner = remember {
-        val options = BarcodeScannerOptions.Builder()
-            .setBarcodeFormats(
-                Barcode.FORMAT_EAN_13,
-                Barcode.FORMAT_EAN_8,
-                Barcode.FORMAT_UPC_A,
-                Barcode.FORMAT_UPC_E,
-                Barcode.FORMAT_CODE_128
-            )
-            .build()
-        BarcodeScanning.getClient(options)
+    val barcodeScanner: BarcodeScanner? = remember {
+        runCatching {
+            val options = BarcodeScannerOptions.Builder()
+                .setBarcodeFormats(
+                    Barcode.FORMAT_EAN_13,
+                    Barcode.FORMAT_EAN_8,
+                    Barcode.FORMAT_UPC_A,
+                    Barcode.FORMAT_UPC_E,
+                    Barcode.FORMAT_CODE_128
+                )
+                .build()
+            BarcodeScanning.getClient(options)
+        }.getOrNull()
     }
+    var boundProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var cameraError by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching {
-                ProcessCameraProvider.getInstance(context).get().unbindAll()
-            }
-            barcodeScanner.close()
-            analyzerExecutor.shutdown()
+            isDisposed.set(true)
+            runCatching { boundProvider?.unbindAll() }
+            runCatching { barcodeScanner?.close() }
+            runCatching { analyzerExecutor.shutdown() }
         }
+    }
+
+    if (barcodeScanner == null || cameraError) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.barcode_camera_init_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(32.dp)
+            )
+        }
+        return
     }
 
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { viewContext ->
             val previewView = PreviewView(viewContext).apply {
+                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                 scaleType = PreviewView.ScaleType.FILL_CENTER
             }
             val cameraProviderFuture = ProcessCameraProvider.getInstance(viewContext)
             cameraProviderFuture.addListener(
                 {
+                    if (isDisposed.get() ||
+                        !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                    ) {
+                        return@addListener
+                    }
+
                     val cameraProvider = runCatching { cameraProviderFuture.get() }.getOrNull()
-                        ?: return@addListener
+                    if (cameraProvider == null) {
+                        cameraError = true
+                        return@addListener
+                    }
+                    boundProvider = cameraProvider
 
                     val preview = Preview.Builder().build().also {
                         it.surfaceProvider = previewView.surfaceProvider
@@ -378,37 +412,54 @@ private fun CameraBarcodePreview(
                         .also { imageAnalysis ->
                             imageAnalysis.setAnalyzer(analyzerExecutor) { imageProxy ->
                                 val mediaImage = imageProxy.image
-                                if (mediaImage == null || alreadyScanned.get()) {
+                                if (mediaImage == null || alreadyScanned.get() || isDisposed.get()) {
                                     imageProxy.close()
                                     return@setAnalyzer
                                 }
-                                val inputImage = InputImage.fromMediaImage(
-                                    mediaImage,
-                                    imageProxy.imageInfo.rotationDegrees
-                                )
-                                barcodeScanner.process(inputImage)
-                                    .addOnSuccessListener { barcodes ->
-                                        val first = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }
-                                        val value = first?.rawValue?.trim()
-                                        if (!value.isNullOrEmpty() && alreadyScanned.compareAndSet(false, true)) {
-                                            previewView.post { onBarcodeScanned(value) }
+                                try {
+                                    val inputImage = InputImage.fromMediaImage(
+                                        mediaImage,
+                                        imageProxy.imageInfo.rotationDegrees
+                                    )
+                                    barcodeScanner.process(inputImage)
+                                        .addOnSuccessListener { barcodes ->
+                                            val first = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }
+                                            val value = first?.rawValue?.trim()
+                                            if (!value.isNullOrEmpty() && alreadyScanned.compareAndSet(false, true)) {
+                                                previewView.post { onBarcodeScanned(value) }
+                                            }
                                         }
-                                    }
-                                    .addOnCompleteListener {
-                                        imageProxy.close()
-                                    }
+                                        .addOnCompleteListener {
+                                            imageProxy.close()
+                                        }
+                                } catch (_: Throwable) {
+                                    imageProxy.close()
+                                }
                             }
                         }
 
-                    runCatching {
+                    val selector = when {
+                        runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) }
+                            .getOrDefault(true) -> CameraSelector.DEFAULT_BACK_CAMERA
+                        runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) }
+                            .getOrDefault(false) -> CameraSelector.DEFAULT_FRONT_CAMERA
+                        else -> CameraSelector.DEFAULT_BACK_CAMERA
+                    }
+
+                    val bound = runCatching {
                         cameraProvider.unbindAll()
-                        val camera = cameraProvider.bindToLifecycle(
+                        cameraProvider.bindToLifecycle(
                             lifecycleOwner,
-                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            selector,
                             preview,
                             analysis
                         )
-                        onCameraBound(camera)
+                    }.getOrNull()
+
+                    if (bound != null) {
+                        onCameraBound(bound)
+                    } else {
+                        cameraError = true
                     }
                 },
                 ContextCompat.getMainExecutor(viewContext)

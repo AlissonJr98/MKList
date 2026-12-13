@@ -21,9 +21,25 @@
     public <init>(...);
 }
 
-# Salvaguardas para OkHttp (flavor github)
+# Salvaguardas para OkHttp
 -dontwarn okhttp3.**
 -dontwarn okio.**
+
+# ML Kit Barcode Scanning + Firebase Components + Barhopper JNI (R8 Full Mode)
+# O firebase-components 16.1.0 nao declara <init>() na regra consumer, fazendo o R8 full mode
+# remover o construtor de BarcodeRegistrar/CommonComponentRegistrar/VisionCommonRegistrar.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+    public java.util.List getComponents();
+}
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.libraries.barhopper.** { *; }
+-keep class com.google.photos.vision.barhopper.** { *; }
+-keep class com.google.barhopper.** { *; }
+-keep class com.google.android.gms.dynamite.descriptors.com.google.mlkit.** { *; }
+-keep class androidx.camera.camera2.Camera2Config$DefaultProvider { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.libraries.barhopper.**
 
 # Remove logs de debug no build release
 -assumenosideeffects class android.util.Log {
