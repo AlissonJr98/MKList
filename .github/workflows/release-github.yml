@@ -79,7 +79,7 @@ jobs:
           cat "release-artifacts/${APK_NAME}.sha256"
 
       - name: Publicar GitHub Release com changelog automático
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: MKlist ${{ steps.version.outputs.tag }}
