@@ -9,7 +9,13 @@ interface ShoppingListRepository {
     fun observeListsWithSummary(archived: Boolean): Flow<List<ShoppingListSummary>>
     fun observeListById(listId: Long): Flow<ShoppingList?>
     suspend fun getListById(listId: Long): ShoppingList?
-    suspend fun createList(name: String): Long
+    suspend fun getLatestListForSupermarket(supermarketName: String): ShoppingList?
+    suspend fun createList(
+        name: String,
+        supermarketName: String? = null,
+        shoppingDateEpochMs: Long? = null,
+        copyFromListId: Long? = null
+    ): Long
     suspend fun renameList(listId: Long, newName: String)
     suspend fun duplicateList(listId: Long, newName: String): Long
     suspend fun setArchived(listId: Long, archived: Boolean)

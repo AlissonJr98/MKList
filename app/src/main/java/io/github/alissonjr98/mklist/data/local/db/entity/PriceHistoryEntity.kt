@@ -28,6 +28,9 @@ data class PriceHistoryEntity(
     @ColumnInfo(name = "list_name")
     val listName: String,
 
+    @ColumnInfo(name = "supermarket_name")
+    val supermarketName: String? = null,
+
     @ColumnInfo(name = "recorded_at_epoch_ms")
     val recordedAtEpochMs: Long
 )

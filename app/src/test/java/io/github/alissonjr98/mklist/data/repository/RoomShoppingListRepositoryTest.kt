@@ -188,6 +188,11 @@ private class FakeShoppingListDao : ShoppingListDao {
     override suspend fun getById(listId: Long): ShoppingListEntity? =
         lists.value.firstOrNull { it.id == listId }
 
+    override suspend fun getLatestBySupermarketName(supermarketName: String): ShoppingListEntity? =
+        lists.value
+            .filter { it.supermarketName?.trim()?.equals(supermarketName.trim(), ignoreCase = true) == true }
+            .maxByOrNull { it.updatedAtEpochMs }
+
     override suspend fun getMaxSortOrder(): Int = lists.value.maxOfOrNull { it.sortOrder } ?: -1
 
     override suspend fun insert(entity: ShoppingListEntity): Long {

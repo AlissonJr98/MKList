@@ -3,6 +3,7 @@ package io.github.alissonjr98.mklist.ui.listdetail
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,7 @@ import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
 import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
+import io.github.alissonjr98.mklist.ui.components.ItemThumbnail
 import io.github.alissonjr98.mklist.ui.components.accentColor
 import io.github.alissonjr98.mklist.ui.components.icon
 import io.github.alissonjr98.mklist.ui.components.labelRes
@@ -186,25 +188,27 @@ fun CatalogQuickAddBottomSheet(
                                 .padding(horizontal = 8.dp, vertical = 10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Row(
+                            Box(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Top
+                                contentAlignment = Alignment.TopCenter
                             ) {
-                                Spacer(modifier = Modifier.size(16.dp))
-                                Text(
-                                    text = product.badgeEmoji,
-                                    fontSize = 28.sp
+                                ItemThumbnail(
+                                    itemName = name,
+                                    category = product.category,
+                                    photoPath = null,
+                                    darkTheme = darkTheme,
+                                    catalogProductId = product.id,
+                                    size = 64.dp
                                 )
                                 if (alreadyInList) {
                                     Icon(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(18.dp)
                                     )
-                                } else {
-                                    Spacer(modifier = Modifier.size(16.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.height(6.dp))

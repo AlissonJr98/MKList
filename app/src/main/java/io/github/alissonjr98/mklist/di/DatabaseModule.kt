@@ -12,11 +12,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.alissonjr98.mklist.data.local.db.DatabaseMigrations
 import io.github.alissonjr98.mklist.data.local.db.MKListDatabase
+import io.github.alissonjr98.mklist.data.local.db.dao.BarcodeProductDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ItemHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PriceHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.PurchaseHistoryDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingItemDao
 import io.github.alissonjr98.mklist.data.local.db.dao.ShoppingListDao
+import io.github.alissonjr98.mklist.data.local.db.dao.SupermarketDao
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 private val Context.userPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -58,6 +62,24 @@ object DatabaseModule {
     @Provides
     fun providePriceHistoryDao(database: MKListDatabase): PriceHistoryDao =
         database.priceHistoryDao()
+
+    @Provides
+    fun provideSupermarketDao(database: MKListDatabase): SupermarketDao =
+        database.supermarketDao()
+
+    @Provides
+    fun provideBarcodeProductDao(database: MKListDatabase): BarcodeProductDao =
+        database.barcodeProductDao()
+
+    @Provides
+    @Singleton
+    fun provideHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .callTimeout(20, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .build()
 
     @Provides
     @Singleton

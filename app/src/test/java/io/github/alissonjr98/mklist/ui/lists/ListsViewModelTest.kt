@@ -6,6 +6,7 @@ import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
 import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
+import io.github.alissonjr98.mklist.testutil.FakeSupermarketRepository
 import io.github.alissonjr98.mklist.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -25,15 +26,18 @@ class ListsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var repository: FakeShoppingListRepository
+    private lateinit var supermarketRepository: FakeSupermarketRepository
     private lateinit var reminderScheduler: FakeReminderScheduler
     private lateinit var viewModel: ListsViewModel
 
     @Before
     fun setup() {
         repository = FakeShoppingListRepository()
+        supermarketRepository = FakeSupermarketRepository()
         reminderScheduler = FakeReminderScheduler()
         viewModel = ListsViewModel(
             repository = repository,
+            supermarketRepository = supermarketRepository,
             reminderScheduler = reminderScheduler,
             createListUseCase = CreateShoppingListUseCase(repository),
             renameListUseCase = RenameShoppingListUseCase(repository),
@@ -70,5 +74,23 @@ class ListsViewModelTest {
         assertEquals(1, viewModel.uiState.value.lists.size)
 
         collector.cancel()
+    }
+
+    @Test
+    fun createSupermarketList_recordsSupermarketAndFindsPreviousForRepeat() = runTest {
+        viewModel.createList(
+            rawName = "Atacadão • 13/12/2026",
+            supermarketName = "Atacadão",
+            shoppingDateEpochMs = 1_700_000_000_000L,
+            latitude = -23.55,
+            longitude = -46.63
+        )
+        val created = viewModel.events.first()
+        assertTrue(created is ListsUiEvent.ListCreated)
+        assertEquals(1, supermarketRepository.recent.value.size)
+        assertEquals("Atacadão", supermarketRepository.recent.value.first().displayName)
+
+        viewModel.onSupermarketSelectionChanged("Atacadão")
+        assertEquals("Atacadão • 13/12/2026", viewModel.previousListForMarket.value?.name)
     }
 }

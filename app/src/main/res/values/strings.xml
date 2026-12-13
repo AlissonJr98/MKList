@@ -285,4 +285,65 @@
     <string name="updater_error_checksum">Não foi possível validar a segurança da atualização. Tente novamente.</string>
     <string name="updater_error_cancelled">Atualização cancelada.</string>
     <string name="updater_error_unknown">Não foi possível concluir a atualização. Tente novamente.</string>
+
+    <!-- Supermercado + GPS + Data, Codigo de Barras, Camera e Calculadora (v1.2.0) -->
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_create">Criar</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_add">Adicionar</string>
+
+    <string name="lists_mode_supermarket_date">Mercado + Data</string>
+    <string name="lists_mode_custom_name">Nome livre</string>
+    <string name="lists_shopping_date_label">Data da compra: %1$s</string>
+    <string name="lists_gps_detect_button">Localizar supermercado via GPS</string>
+    <string name="lists_gps_searching">Buscando supermercados próximos…</string>
+    <string name="lists_gps_nearby_label">Supermercados perto de você</string>
+    <string name="lists_gps_permission_denied">Permissão de localização negada. Você pode escolher ou digitar o supermercado normalmente.</string>
+    <string name="lists_gps_disabled">Ative o GPS / Localização do aparelho para detectar supermercados próximos.</string>
+    <string name="lists_gps_no_results">Nenhum supermercado encontrado por perto. Digite o nome ou escolha um da lista abaixo.</string>
+    <string name="lists_gps_network_error">Não foi possível consultar mercados online agora. Escolha um mercado abaixo ou digite o nome.</string>
+    <string name="lists_supermarket_input_label">Supermercado</string>
+    <string name="lists_supermarket_input_placeholder">Ex.: Atacadão, Assaí, Carrefour…</string>
+    <string name="lists_supermarket_required_error">Escolha ou digite o nome do supermercado.</string>
+    <string name="lists_recent_supermarkets_label">Seus supermercados recentes</string>
+    <string name="lists_popular_supermarkets_label">Redes populares</string>
+    <string name="lists_repeat_last_purchase_title">Repetir última compra deste mercado</string>
+    <string name="lists_repeat_last_purchase_subtitle">Trazer os itens de "%1$s" (desmarcados)</string>
+    <string name="lists_generated_name_label">Nome automático da lista</string>
+
+    <string name="price_compare_last_detail_with_market">Última compra em %1$s (%2$s): %3$s</string>
+    <string name="price_compare_lowest_detail_with_market">Menor preço registrado: %1$s (%2$s)</string>
+    <string name="price_compare_today_input_label">Preço hoje (%1$s)</string>
+
+    <string name="item_editor_gallery_photo">Galeria</string>
+    <string name="item_editor_camera_photo">Câmera</string>
+
+    <string name="barcode_scan_cd">Ler código de barras</string>
+    <string name="barcode_scanner_hint">Aponte a câmera para o código de barras do produto ou da etiqueta de balança</string>
+    <string name="barcode_toggle_flash">Alternar lanterna</string>
+    <string name="barcode_camera_permission_title">Precisamos da câmera para ler códigos</string>
+    <string name="barcode_camera_permission_message">A câmera é usada apenas enquanto você escaneia um produto. Nenhuma imagem é enviada para fora do aparelho.</string>
+    <string name="barcode_grant_camera_button">Permitir câmera</string>
+    <string name="barcode_manual_input_button">Digitar código</string>
+    <string name="barcode_manual_input_title">Digitar código de barras</string>
+    <string name="barcode_manual_input_label">Número do código de barras</string>
+    <string name="barcode_lookup_loading_title">Identificando produto…</string>
+    <string name="barcode_lookup_loading_message">Verificando na sua memória local e na base aberta de produtos.</string>
+    <string name="barcode_found_title">Produto identificado</string>
+    <string name="barcode_new_product_title">Produto novo</string>
+    <string name="barcode_not_found_hint">Esse código ainda não estava salvo. Digite o nome uma única vez e o MKlist vai reconhecê-lo automaticamente nas próximas compras!</string>
+    <string name="barcode_scale_detected_title">Etiqueta de balança detectada</string>
+    <string name="barcode_scale_as_price">Valor: %1$s</string>
+    <string name="barcode_scale_as_weight">Peso: %1$s kg</string>
+    <string name="barcode_mark_in_cart_checkbox">Já colocar marcado no carrinho</string>
+
+    <string name="unit_calc_menu_item">Qual compensa mais? (kg / L)</string>
+    <string name="unit_calc_title">Qual compensa mais?</string>
+    <string name="unit_calc_subtitle">Compare duas embalagens de tamanhos diferentes para descobrir qual sai mais barato por kg, L ou unidade.</string>
+    <string name="unit_calc_option_a">Opção A</string>
+    <string name="unit_calc_option_b">Opção B</string>
+    <string name="unit_calc_winner_a">Opção A compensa! Economia de %1$s%%</string>
+    <string name="unit_calc_winner_b">Opção B compensa! Economia de %1$s%%</string>
+    <string name="unit_calc_tie">Empate técnico — mesmo custo proporcional!</string>
+    <string name="unit_calc_breakdown">Opção A: %1$s/%2$s  •  Opção B: %3$s/%4$s</string>
 </resources>

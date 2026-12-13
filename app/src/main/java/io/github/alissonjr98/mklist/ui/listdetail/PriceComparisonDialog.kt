@@ -99,21 +99,38 @@ fun PriceComparisonInlineCard(
             }
 
             Text(
-                text = stringResource(
-                    R.string.price_compare_last_detail,
-                    Formatters.formatDateTime(comparison.lastRecordedAtEpochMs),
-                    Formatters.formatCurrencyCents(comparison.lastPriceCents)
-                ),
+                text = if (!comparison.lastSupermarketName.isNullOrBlank()) {
+                    stringResource(
+                        R.string.price_compare_last_detail_with_market,
+                        Formatters.formatDateTime(comparison.lastRecordedAtEpochMs),
+                        comparison.lastSupermarketName,
+                        Formatters.formatCurrencyCents(comparison.lastPriceCents)
+                    )
+                } else {
+                    stringResource(
+                        R.string.price_compare_last_detail,
+                        Formatters.formatDateTime(comparison.lastRecordedAtEpochMs),
+                        Formatters.formatCurrencyCents(comparison.lastPriceCents)
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
 
             if (comparison.recordsCount > 1 && comparison.lowestPriceCents < comparison.lastPriceCents) {
                 Text(
-                    text = stringResource(
-                        R.string.price_compare_lowest_detail,
-                        Formatters.formatCurrencyCents(comparison.lowestPriceCents)
-                    ),
+                    text = if (!comparison.lowestSupermarketName.isNullOrBlank()) {
+                        stringResource(
+                            R.string.price_compare_lowest_detail_with_market,
+                            Formatters.formatCurrencyCents(comparison.lowestPriceCents),
+                            comparison.lowestSupermarketName
+                        )
+                    } else {
+                        stringResource(
+                            R.string.price_compare_lowest_detail,
+                            Formatters.formatCurrencyCents(comparison.lowestPriceCents)
+                        )
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                 )

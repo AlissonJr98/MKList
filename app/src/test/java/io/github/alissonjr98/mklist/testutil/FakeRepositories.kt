@@ -1,6 +1,7 @@
 package io.github.alissonjr98.mklist.testutil
 
 import io.github.alissonjr98.mklist.domain.model.AppLanguage
+import io.github.alissonjr98.mklist.domain.model.BarcodeProduct
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PriceComparison
 import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
@@ -9,12 +10,17 @@ import io.github.alissonjr98.mklist.domain.model.PurchaseRecordItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
+import io.github.alissonjr98.mklist.domain.model.Supermarket
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
 import io.github.alissonjr98.mklist.domain.model.UserPreferences
+import io.github.alissonjr98.mklist.domain.repository.BarcodeLookupResult
+import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.NearbySupermarketResult
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
+import io.github.alissonjr98.mklist.domain.repository.SupermarketRepository
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,9 +57,30 @@ class FakeShoppingListRepository : ShoppingListRepository {
     override suspend fun getListById(listId: Long): ShoppingList? =
         lists.value.firstOrNull { it.id == listId }
 
-    override suspend fun createList(name: String): Long {
+    override suspend fun getLatestListForSupermarket(supermarketName: String): ShoppingList? =
+        lists.value
+            .filter { it.supermarketName?.equals(supermarketName.trim(), ignoreCase = true) == true }
+            .maxByOrNull { it.id }
+
+    override suspend fun createList(
+        name: String,
+        supermarketName: String?,
+        shoppingDateEpochMs: Long?,
+        copyFromListId: Long?
+    ): Long {
         val id = nextListId++
-        lists.value = lists.value + ShoppingList(id = id, name = name)
+        lists.value = lists.value + ShoppingList(
+            id = id,
+            name = name,
+            supermarketName = supermarketName,
+            shoppingDateEpochMs = shoppingDateEpochMs
+        )
+        if (copyFromListId != null) {
+            val copied = items.value.filter { it.listId == copyFromListId }.map {
+                it.copy(id = nextItemId++, listId = id, isChecked = false)
+            }
+            items.value = items.value + copied
+        }
         return id
     }
 
@@ -194,13 +221,17 @@ class FakeHistoryRepository : HistoryRepository {
             .sortedByDescending { it.recordedAtEpochMs }
         if (matches.isEmpty()) return null
         val latest = matches.first()
+        val lowestRecord = matches.minBy { it.priceCents }
         return PriceComparison(
             normalizedName = norm,
             displayName = latest.displayName,
             lastPriceCents = latest.priceCents,
             lastRecordedAtEpochMs = latest.recordedAtEpochMs,
             lastListName = latest.listName,
-            lowestPriceCents = matches.minOf { it.priceCents },
+            lastSupermarketName = latest.supermarketName,
+            lowestPriceCents = lowestRecord.priceCents,
+            lowestSupermarketName = lowestRecord.supermarketName,
+            lowestRecordedAtEpochMs = lowestRecord.recordedAtEpochMs,
             highestPriceCents = matches.maxOf { it.priceCents },
             recordsCount = matches.size
         )
@@ -256,5 +287,57 @@ class FakeReminderScheduler : ReminderScheduler {
     override fun cancelReminder(listId: Long) {
         scheduled.remove(listId)
         cancelled.add(listId)
+    }
+}
+
+class FakeSupermarketRepository : SupermarketRepository {
+    val recent = MutableStateFlow<List<Supermarket>>(emptyList())
+    var nearbyResult: NearbySupermarketResult = NearbySupermarketResult.NoResults
+
+    override fun observeRecentSupermarkets(limit: Int): Flow<List<Supermarket>> = recent
+
+    override suspend fun recordSupermarketUsage(
+        name: String,
+        latitude: Double?,
+        longitude: Double?,
+        address: String
+    ) {
+        val norm = TextNormalizer.normalizeItemName(name)
+        val existing = recent.value.firstOrNull { it.normalizedName == norm }
+        recent.value = if (existing == null) {
+            recent.value + Supermarket(
+                id = (recent.value.size + 1).toLong(),
+                normalizedName = norm,
+                displayName = name,
+                latitude = latitude,
+                longitude = longitude,
+                address = address
+            )
+        } else {
+            recent.value.map {
+                if (it.normalizedName == norm) it.copy(usageCount = it.usageCount + 1) else it
+            }
+        }
+    }
+
+    override suspend fun findNearbySupermarkets(): NearbySupermarketResult = nearbyResult
+}
+
+class FakeBarcodeProductRepository : BarcodeProductRepository {
+    val products = mutableMapOf<String, BarcodeProduct>()
+    var customLookup: ((String) -> BarcodeLookupResult)? = null
+
+    override suspend fun lookupBarcode(rawBarcode: String): BarcodeLookupResult {
+        customLookup?.let { return it(rawBarcode) }
+        val existing = products[rawBarcode]
+        return if (existing != null) {
+            BarcodeLookupResult.FoundLocal(existing)
+        } else {
+            BarcodeLookupResult.NotFound(rawBarcode)
+        }
+    }
+
+    override suspend fun saveBarcodeProduct(product: BarcodeProduct) {
+        products[product.barcode] = product
     }
 }

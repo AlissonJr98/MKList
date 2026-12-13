@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alissonjr98.mklist.data.barcode.OpenFoodFactsBarcodeRepository
 import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
 import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.AppResult
+import io.github.alissonjr98.mklist.domain.model.BarcodeProduct
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
@@ -17,6 +19,8 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.repository.BarcodeLookupResult
+import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
@@ -35,6 +39,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -111,6 +116,7 @@ class ListDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val shoppingListRepository: ShoppingListRepository,
     private val historyRepository: HistoryRepository,
+    private val barcodeProductRepository: BarcodeProductRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
     private val saveShoppingItemUseCase: SaveShoppingItemUseCase,
@@ -125,6 +131,10 @@ class ListDetailViewModel @Inject constructor(
     private val autocompleteQuery = MutableStateFlow("")
     private val budgetUsesCheckedOnly = MutableStateFlow(false)
     private val pendingPricePopup = MutableStateFlow<PendingPriceComparisonPopup?>(null)
+    private val _isLookingUpBarcode = MutableStateFlow(false)
+    val isLookingUpBarcode: StateFlow<Boolean> = _isLookingUpBarcode.asStateFlow()
+    private val _scannedProductPrompt = MutableStateFlow<ScannedProductPrompt?>(null)
+    val scannedProductPrompt: StateFlow<ScannedProductPrompt?> = _scannedProductPrompt.asStateFlow()
     private val _events = Channel<ListDetailUiEvent>(Channel.BUFFERED)
     val events: Flow<ListDetailUiEvent> = _events.receiveAsFlow()
 
@@ -469,6 +479,162 @@ class ListDetailViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = renameShoppingListUseCase(listId, rawNewName)) {
                 is AppResult.Success -> Unit
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun onBarcodeScanned(rawBarcode: String) {
+        val trimmed = rawBarcode.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            _isLookingUpBarcode.value = true
+            try {
+                val prompt = when (val result = barcodeProductRepository.lookupBarcode(trimmed)) {
+                    is BarcodeLookupResult.FoundLocal -> {
+                        val p = result.product
+                        val comparison = historyRepository.getPriceComparison(p.name)
+                        ScannedProductPrompt(
+                            barcodeKey = p.barcode,
+                            rawBarcode = trimmed,
+                            initialName = p.name,
+                            brand = p.brand,
+                            category = p.category,
+                            unit = p.unit,
+                            quantity = p.defaultQuantity,
+                            photoPath = p.photoPath,
+                            initialPriceCents = comparison?.lastPriceCents,
+                            isUnknownProduct = false,
+                            scaleInfo = null,
+                            priceComparison = comparison
+                        )
+                    }
+                    is BarcodeLookupResult.FoundOnline -> {
+                        val p = result.product
+                        val comparison = historyRepository.getPriceComparison(p.name)
+                        ScannedProductPrompt(
+                            barcodeKey = p.barcode,
+                            rawBarcode = trimmed,
+                            initialName = p.name,
+                            brand = p.brand,
+                            category = p.category,
+                            unit = p.unit,
+                            quantity = p.defaultQuantity,
+                            photoPath = p.photoPath,
+                            initialPriceCents = comparison?.lastPriceCents,
+                            isUnknownProduct = false,
+                            scaleInfo = null,
+                            priceComparison = comparison
+                        )
+                    }
+                    is BarcodeLookupResult.ScaleLabel -> {
+                        val cached = result.cachedProduct
+                        val comparison = cached?.let { historyRepository.getPriceComparison(it.name) }
+                        ScannedProductPrompt(
+                            barcodeKey = OpenFoodFactsBarcodeRepository.scalePluKey(result.info.pluCode),
+                            rawBarcode = trimmed,
+                            initialName = cached?.name ?: "",
+                            brand = cached?.brand ?: "",
+                            category = cached?.category ?: ItemCategory.BUTCHER,
+                            unit = cached?.unit ?: ItemUnit.UNIT,
+                            quantity = 1.0,
+                            photoPath = cached?.photoPath,
+                            initialPriceCents = result.info.totalPriceCents,
+                            isUnknownProduct = cached == null,
+                            scaleInfo = result.info,
+                            priceComparison = comparison
+                        )
+                    }
+                    is BarcodeLookupResult.NotFound -> {
+                        ScannedProductPrompt(
+                            barcodeKey = result.barcode,
+                            rawBarcode = result.barcode,
+                            initialName = "",
+                            brand = "",
+                            category = ItemCategory.GROCERY,
+                            unit = ItemUnit.UNIT,
+                            quantity = 1.0,
+                            photoPath = null,
+                            initialPriceCents = null,
+                            isUnknownProduct = true,
+                            scaleInfo = null,
+                            priceComparison = null
+                        )
+                    }
+                }
+                _scannedProductPrompt.value = prompt
+            } catch (throwable: Throwable) {
+                _events.send(ListDetailUiEvent.ShowError(DomainError.Unexpected(throwable)))
+            } finally {
+                _isLookingUpBarcode.value = false
+            }
+        }
+    }
+
+    fun dismissBarcodeLookup() {
+        _isLookingUpBarcode.value = false
+        _scannedProductPrompt.value = null
+    }
+
+    fun confirmScannedProduct(
+        name: String,
+        quantity: Double,
+        unit: ItemUnit,
+        category: ItemCategory,
+        priceCents: Long?,
+        photoPath: String?,
+        markAsChecked: Boolean
+    ) {
+        val currentPrompt = _scannedProductPrompt.value ?: return
+        _scannedProductPrompt.value = null
+
+        viewModelScope.launch {
+            // Salva o produto no cache local de codigos de barras para reconhecimento offline futuro
+            runCatching {
+                barcodeProductRepository.saveBarcodeProduct(
+                    BarcodeProduct(
+                        barcode = currentPrompt.barcodeKey,
+                        name = name,
+                        brand = currentPrompt.brand,
+                        category = category,
+                        unit = unit,
+                        defaultQuantity = quantity,
+                        photoPath = photoPath
+                    )
+                )
+            }
+
+            // Se o item ja existir desmarcado na lista, atualiza preco/foto e marca no carrinho!
+            val norm = TextNormalizer.normalizeItemName(name)
+            val existing = uiState.value.uncheckedItems.firstOrNull {
+                TextNormalizer.normalizeItemName(it.name) == norm
+            }
+            val itemId = existing?.id ?: 0L
+            val deltaCents = computeBudgetDelta(
+                itemId = itemId,
+                newQty = quantity,
+                newPriceCents = priceCents,
+                isChecked = markAsChecked
+            )
+            when (
+                val result = saveShoppingItemUseCase(
+                    itemId = itemId,
+                    listId = listId,
+                    rawName = name,
+                    quantity = quantity,
+                    unit = unit,
+                    category = category,
+                    estimatedPriceCents = priceCents,
+                    rawNote = existing?.note ?: "",
+                    photoPath = photoPath ?: existing?.photoPath,
+                    isChecked = markAsChecked,
+                    sortOrder = existing?.sortOrder ?: 0
+                )
+            ) {
+                is AppResult.Success -> {
+                    _events.send(ListDetailUiEvent.QuickItemAdded(name))
+                    evaluateBudgetAlert(extraDeltaCents = deltaCents)
+                }
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }

@@ -285,4 +285,65 @@
     <string name="updater_error_checksum">Could not verify update security. Please try again.</string>
     <string name="updater_error_cancelled">Update cancelled.</string>
     <string name="updater_error_unknown">Could not complete the update. Please try again.</string>
+
+    <!-- Supermarket + GPS + Date, Barcode, Camera & Unit Calculator (v1.2.0) -->
+    <string name="action_confirm">Confirm</string>
+    <string name="action_create">Create</string>
+    <string name="action_search">Search</string>
+    <string name="action_add">Add</string>
+
+    <string name="lists_mode_supermarket_date">Store + Date</string>
+    <string name="lists_mode_custom_name">Custom name</string>
+    <string name="lists_shopping_date_label">Shopping date: %1$s</string>
+    <string name="lists_gps_detect_button">Find supermarket via GPS</string>
+    <string name="lists_gps_searching">Searching nearby supermarkets…</string>
+    <string name="lists_gps_nearby_label">Supermarkets near you</string>
+    <string name="lists_gps_permission_denied">Location permission denied. You can still pick or type a supermarket.</string>
+    <string name="lists_gps_disabled">Turn on device Location/GPS to detect nearby supermarkets.</string>
+    <string name="lists_gps_no_results">No supermarkets found nearby. Type a name or choose one below.</string>
+    <string name="lists_gps_network_error">Could not check nearby stores online right now. Pick a store below or type one.</string>
+    <string name="lists_supermarket_input_label">Supermarket</string>
+    <string name="lists_supermarket_input_placeholder">E.g.: Atacadão, Carrefour, Local Market…</string>
+    <string name="lists_supermarket_required_error">Choose or type a supermarket name.</string>
+    <string name="lists_recent_supermarkets_label">Your recent supermarkets</string>
+    <string name="lists_popular_supermarkets_label">Popular stores</string>
+    <string name="lists_repeat_last_purchase_title">Repeat last trip to this store</string>
+    <string name="lists_repeat_last_purchase_subtitle">Bring items from "%1$s" (unchecked)</string>
+    <string name="lists_generated_name_label">Automatic list name</string>
+
+    <string name="price_compare_last_detail_with_market">Last purchase on %1$s (%2$s): %3$s</string>
+    <string name="price_compare_lowest_detail_with_market">Lowest recorded price: %1$s (%2$s)</string>
+    <string name="price_compare_today_input_label">Price today (%1$s)</string>
+
+    <string name="item_editor_gallery_photo">Gallery</string>
+    <string name="item_editor_camera_photo">Camera</string>
+
+    <string name="barcode_scan_cd">Scan barcode</string>
+    <string name="barcode_scanner_hint">Point the camera at a product barcode or deli/produce scale label</string>
+    <string name="barcode_toggle_flash">Toggle flashlight</string>
+    <string name="barcode_camera_permission_title">Camera access needed to scan barcodes</string>
+    <string name="barcode_camera_permission_message">The camera is used only while scanning a product. No images are uploaded off your device.</string>
+    <string name="barcode_grant_camera_button">Allow camera</string>
+    <string name="barcode_manual_input_button">Type barcode</string>
+    <string name="barcode_manual_input_title">Enter barcode</string>
+    <string name="barcode_manual_input_label">Barcode digits</string>
+    <string name="barcode_lookup_loading_title">Identifying product…</string>
+    <string name="barcode_lookup_loading_message">Checking your local cache and open product database.</string>
+    <string name="barcode_found_title">Product identified</string>
+    <string name="barcode_new_product_title">New product</string>
+    <string name="barcode_not_found_hint">This barcode was not saved yet. Type the name once and MKlist will remember it automatically next time!</string>
+    <string name="barcode_scale_detected_title">Scale label detected</string>
+    <string name="barcode_scale_as_price">Price: %1$s</string>
+    <string name="barcode_scale_as_weight">Weight: %1$s kg</string>
+    <string name="barcode_mark_in_cart_checkbox">Mark as in cart right away</string>
+
+    <string name="unit_calc_menu_item">Best value calculator (kg / L)</string>
+    <string name="unit_calc_title">Which is the better value?</string>
+    <string name="unit_calc_subtitle">Compare two package sizes to find which one costs less per kg, L, or unit.</string>
+    <string name="unit_calc_option_a">Option A</string>
+    <string name="unit_calc_option_b">Option B</string>
+    <string name="unit_calc_winner_a">Option A wins! Saves %1$s%%</string>
+    <string name="unit_calc_winner_b">Option B wins! Saves %1$s%%</string>
+    <string name="unit_calc_tie">Tie — exact same unit cost!</string>
+    <string name="unit_calc_breakdown">Option A: %1$s/%2$s  •  Option B: %3$s/%4$s</string>
 </resources>

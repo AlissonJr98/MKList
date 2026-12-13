@@ -5,37 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Política de Privacidade / Privacy Policy — MKlist</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; line-height: 1.65; color: #171D1A; background: #F6FBF6; }
-    h1, h2 { color: #1B6B4A; }
-    hr { border: none; border-top: 1px solid #DCE5DD; margin: 40px 0; }
-    .badge { display: inline-block; background: #A6F2C9; color: #002113; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; line-height: 1.65; color: #161B26; background: #F6F8FC; }
+    h1, h2 { color: #0D1323; }
+    hr { border: none; border-top: 1px solid #DCE3F0; margin: 40px 0; }
+    .badge { display: inline-block; background: #D7F6FC; color: #004E5C; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
   </style>
 </head>
 <body>
   <span class="badge">MKlist • Android</span>
   <h1>Política de Privacidade</h1>
   <p><strong>Última atualização:</strong> Dezembro de 2026</p>
-  <p>O <strong>MKlist</strong> funciona 100% localmente no seu aparelho. Não coletamos, não transmitimos e não compartilhamos dados pessoais nem o conteúdo das suas listas de compras.</p>
+  <p>O <strong>MKlist</strong> foi projetado com foco em privacidade e armazenamento local. Não temos conta de usuário, não coletamos dados pessoais identificáveis e não vendemos nem compartilhamos suas listas de compras.</p>
   <h2>Armazenamento local</h2>
-  <p>Listas, itens, preços estimados, histórico de compras, lembretes e preferências ficam armazenados apenas no banco local do seu dispositivo Android.</p>
-  <h2>Rede e atualizações</h2>
-  <p>A variante Google Play não utiliza permissão de internet. A variante GitHub Releases acessa exclusivamente a API pública de releases do GitHub para verificar novas versões e baixar o APK oficial com verificação SHA-256, sem enviar qualquer dado do usuário.</p>
-  <h2>Permissões</h2>
-  <p>A permissão de notificações é opcional e solicitada apenas ao agendar um lembrete. Backup/restauração em JSON usa o seletor nativo do Android (SAF), sem pedir permissão de armazenamento.</p>
+  <p>Listas, itens, preços, histórico de compras, fotos de itens, supermercados salvos, códigos de barras escaneados, lembretes e preferências ficam salvos exclusivamente no armazenamento local do seu aparelho Android.</p>
+  <h2>Recursos opcionais que usam rede (HTTPS)</h2>
+  <ul>
+    <li><strong>Localizar supermercados próximos (opcional):</strong> somente quando você toca em <em>"Localizar supermercado via GPS"</em>, sua coordenada atual é consultada sob demanda (nunca em segundo plano) para buscar nomes de mercados próximos na base aberta <strong>OpenStreetMap (Overpass API)</strong>.</li>
+    <li><strong>Leitor de código de barras (opcional):</strong> quando um código ainda não está na memória local do aparelho, apenas o número do código de barras é consultado via HTTPS nas bases abertas <strong>Open Food Facts</strong> e <strong>Open Products Facts</strong> para obter nome, categoria e foto pública do produto.</li>
+    <li><strong>Atualizações (somente variante GitHub):</strong> verifica novas versões oficiais via HTTPS com checagem de integridade SHA-256, sem enviar dados do usuário.</li>
+  </ul>
+  <h2>Permissões sob demanda</h2>
+  <p><strong>Câmera:</strong> usada apenas enquanto você escaneia um código de barras ou tira foto de um item (o processamento de leitura de barras ocorre 100% no aparelho via ML Kit; nenhuma foto sua sai do dispositivo). <strong>Localização:</strong> usada apenas ao tocar em buscar supermercados próximos, nunca em segundo plano. <strong>Notificações:</strong> opcional, apenas ao agendar lembretes. <strong>Backup JSON:</strong> usa o seletor nativo do Android (SAF), sem permissão de armazenamento.</p>
   <h2>Anúncios e telemetria</h2>
-  <p>O MKlist não contém anúncios, trackers ou telemetria.</p>
+  <p>O MKlist não contém anúncios, trackers ou SDKs de telemetria.</p>
 
   <hr />
 
   <h1>Privacy Policy (English)</h1>
   <p><strong>Last updated:</strong> December 2026</p>
-  <p><strong>MKlist</strong> operates 100% locally on your device. We do not collect, transmit, or share any personal data or the contents of your shopping lists.</p>
+  <p><strong>MKlist</strong> is designed around local-first storage and user privacy. We do not require accounts, do not collect personally identifiable information, and never sell or share your shopping lists.</p>
   <h2>Local storage</h2>
-  <p>Lists, items, estimated prices, purchase history, reminders, and settings are stored exclusively in your Android device's local storage.</p>
-  <h2>Network &amp; updates</h2>
-  <p>The Google Play edition does not request the internet permission. The GitHub Releases edition connects solely to GitHub's public Releases API to check for updates and download verified APKs (SHA-256), without sending any user data.</p>
-  <h2>Permissions</h2>
-  <p>Notification permission is optional and requested only when scheduling a list reminder. JSON backup/restore uses Android's Storage Access Framework with no storage permissions required.</p>
+  <p>Lists, items, prices, purchase history, item photos, saved supermarkets, scanned barcode caches, reminders, and settings are stored exclusively on your Android device.</p>
+  <h2>Optional HTTPS features</h2>
+  <ul>
+    <li><strong>Find nearby supermarkets (optional):</strong> only when you tap <em>"Find supermarket via GPS"</em>, your current location is read on-demand (never in the background) to query nearby supermarket names from the open <strong>OpenStreetMap (Overpass API)</strong>.</li>
+    <li><strong>Barcode lookup (optional):</strong> if a scanned barcode is not yet cached locally, only the barcode digits are sent via HTTPS to the open <strong>Open Food Facts</strong> and <strong>Open Products Facts</strong> databases to retrieve public product details and thumbnails.</li>
+    <li><strong>Updates (GitHub edition only):</strong> checks official releases over HTTPS with SHA-256 integrity verification, without transmitting user data.</li>
+  </ul>
+  <h2>On-demand permissions</h2>
+  <p><strong>Camera:</strong> used solely while scanning barcodes (processed 100% on-device via ML Kit) or capturing an item photo locally. <strong>Location:</strong> used only when you explicitly request nearby supermarkets, never in the background. <strong>Notifications:</strong> optional, only for scheduled reminders. <strong>JSON backup:</strong> uses Android's Storage Access Framework with no storage permissions required.</p>
   <h2>Ads &amp; telemetry</h2>
   <p>MKlist contains no ads, analytics, or tracking SDKs.</p>
   <p><strong>Contact:</strong> <a href="https://github.com/AlissonJr98/MKList/issues">github.com/AlissonJr98/MKList/issues</a></p>

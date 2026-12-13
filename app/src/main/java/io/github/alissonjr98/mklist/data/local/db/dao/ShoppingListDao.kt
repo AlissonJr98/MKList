@@ -32,6 +32,16 @@ interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists WHERE id = :listId")
     suspend fun getById(listId: Long): ShoppingListEntity?
 
+    @Query(
+        """
+        SELECT * FROM shopping_lists
+        WHERE LOWER(TRIM(supermarket_name)) = LOWER(TRIM(:supermarketName))
+        ORDER BY updated_at_epoch_ms DESC, id DESC
+        LIMIT 1
+        """
+    )
+    suspend fun getLatestBySupermarketName(supermarketName: String): ShoppingListEntity?
+
     @Query("SELECT COALESCE(MAX(sort_order), -1) FROM shopping_lists")
     suspend fun getMaxSortOrder(): Int
 

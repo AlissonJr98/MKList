@@ -5,6 +5,25 @@
     <!-- Permissao solicitada em tempo de execucao (Android 13+) apenas quando o usuario ativa lembretes -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Rede HTTPS para consultar supermercados (OpenStreetMap) e codigos de barras (Open Food Facts) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Camera (solicitada em tempo de execucao apenas para leitor de codigo de barras ou foto do item) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Localizacao (solicitada em tempo de execucao apenas quando o usuario toca em "Detectar mercado por GPS") -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Hardware opcional para manter compatibilidade com tablets e dispositivos sem camera/GPS na Google Play -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
     <!-- Remove permissao transitiva nao utilizada do WorkManager (nao usamos servicos em primeiro plano) -->
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"
@@ -42,6 +61,17 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
+
+        <!-- FileProvider dedicado para captura temporaria de foto de itens pela camera -->
+        <provider
+            android:name=".data.local.media.CameraPhotoFileProvider"
+            android:authorities="${applicationId}.camera.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/camera_file_paths" />
+        </provider>
 
         <!-- Desativa o inicializador padrao do WorkManager para usar o HiltWorkerFactory -->
         <provider

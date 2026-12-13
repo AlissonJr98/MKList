@@ -153,8 +153,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    // Dependencias exclusivas do flavor github (atualizador via GitHub Releases)
-    "githubImplementation"(libs.okhttp)
+    // Rede HTTPS (OpenStreetMap mercados, Open Food Facts codigo de barras e atualizador github)
+    implementation(libs.okhttp)
+
+    // CameraX + ML Kit Barcode Scanning (leitor de codigo de barras offline)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.barcode.scanning)
 
     // Dependencias exclusivas do flavor play (Play In-App Updates)
     "playImplementation"(libs.play.app.update)

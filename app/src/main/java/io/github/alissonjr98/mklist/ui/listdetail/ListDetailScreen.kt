@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -54,6 +56,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -115,6 +118,8 @@ fun ListDetailScreen(
     viewModel: ListDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLookingUpBarcode by viewModel.isLookingUpBarcode.collectAsStateWithLifecycle()
+    val scannedProductPrompt by viewModel.scannedProductPrompt.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -131,6 +136,8 @@ fun ListDetailScreen(
     var showClearCheckedDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
     var showBudgetDialog by remember { mutableStateOf(false) }
+    var showBarcodeScanner by remember { mutableStateOf(false) }
+    var showUnitCalculator by remember { mutableStateOf(false) }
 
     val existingNormalizedNames = remember(uiState.allItems) {
         uiState.allItems.map { TextNormalizer.normalizeItemName(it.name) }.toSet()
@@ -272,6 +279,12 @@ fun ListDetailScreen(
                             Text(stringResource(R.string.detail_reorder_done))
                         }
                     } else {
+                        IconButton(onClick = { showBarcodeScanner = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.QrCodeScanner,
+                                contentDescription = stringResource(R.string.barcode_scan_cd)
+                            )
+                        }
                         IconButton(onClick = { showCatalogSheet = true }) {
                             Icon(
                                 imageVector = Icons.Rounded.Storefront,
@@ -306,6 +319,14 @@ fun ListDetailScreen(
                                     onClick = {
                                         menuExpanded = false
                                         showBudgetDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.unit_calc_menu_item)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Balance, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showUnitCalculator = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -395,14 +416,29 @@ fun ListDetailScreen(
         },
         floatingActionButton = {
             if (!uiState.isLoading && !uiState.notFound && !isReorderMode) {
-                ExtendedFloatingActionButton(
-                    onClick = {
-                        editingItem = null
-                        showEditorSheet = true
-                    },
-                    icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.detail_add_item)) }
-                )
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SmallFloatingActionButton(
+                        onClick = { showBarcodeScanner = true },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.QrCodeScanner,
+                            contentDescription = stringResource(R.string.barcode_scan_cd)
+                        )
+                    }
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            editingItem = null
+                            showEditorSheet = true
+                        },
+                        icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                        text = { Text(stringResource(R.string.detail_add_item)) }
+                    )
+                }
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -593,6 +629,46 @@ fun ListDetailScreen(
                 }
             }
         }
+    }
+
+    if (showBarcodeScanner) {
+        BarcodeScannerDialog(
+            onBarcodeDetected = { code ->
+                showBarcodeScanner = false
+                viewModel.onBarcodeScanned(code)
+            },
+            onDismiss = { showBarcodeScanner = false }
+        )
+    }
+
+    if (isLookingUpBarcode) {
+        BarcodeLookupLoadingDialog(
+            onDismiss = { viewModel.dismissBarcodeLookup() }
+        )
+    }
+
+    scannedProductPrompt?.let { prompt ->
+        ScannedProductDialog(
+            prompt = prompt,
+            onDismiss = { viewModel.dismissBarcodeLookup() },
+            onConfirm = { name, qty, unit, category, priceCents, photoPath, markAsChecked ->
+                viewModel.confirmScannedProduct(
+                    name = name,
+                    quantity = qty,
+                    unit = unit,
+                    category = category,
+                    priceCents = priceCents,
+                    photoPath = photoPath,
+                    markAsChecked = markAsChecked
+                )
+            }
+        )
+    }
+
+    if (showUnitCalculator) {
+        UnitPriceCalculatorDialog(
+            onDismiss = { showUnitCalculator = false }
+        )
     }
 
     if (showEditorSheet) {
