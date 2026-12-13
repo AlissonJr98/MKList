@@ -3,7 +3,6 @@ package io.github.alissonjr98.mklist.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.alissonjr98.mklist.R
 import io.github.alissonjr98.mklist.ui.components.EmptyState
+import io.github.alissonjr98.mklist.ui.history.HistoryScreen
 import io.github.alissonjr98.mklist.ui.listdetail.ListDetailScreen
 import io.github.alissonjr98.mklist.ui.lists.ListsScreen
 import kotlinx.serialization.Serializable
@@ -65,11 +65,11 @@ fun MKListNavGraph() {
         }
 
         composable<HistoryRoute> {
-            PlaceholderStageScreen(
-                title = stringResource(R.string.action_history),
-                icon = Icons.Rounded.History,
-                message = stringResource(R.string.placeholder_stage6_history),
-                onNavigateBack = { navController.popBackStack() }
+            HistoryScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenList = { listId ->
+                    navController.navigate(ListDetailRoute(listId))
+                }
             )
         }
 

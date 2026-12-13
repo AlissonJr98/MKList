@@ -119,8 +119,37 @@
     <string name="error_list_not_found">A lista selecionada não existe mais.</string>
     <string name="error_unexpected">Ocorreu um erro inesperado. Tente novamente.</string>
 
-    <!-- Placeholders temporarios (Etapas 6 e 7) -->
-    <string name="placeholder_stage6_history">O histórico de compras e itens frequentes será construído na Etapa 6.</string>
+    <!-- Historico e Itens Frequentes (Etapa 6) -->
+    <string name="history_tab_purchases">Compras</string>
+    <string name="history_tab_frequent">Frequentes</string>
+    <string name="history_empty_purchases_title">Nenhuma compra registrada</string>
+    <string name="history_empty_purchases_subtitle">Quando você limpar os itens comprados de uma lista, a compra aparecerá aqui para consulta.</string>
+    <string name="history_empty_frequent_title">Nenhum item frequente ainda</string>
+    <string name="history_empty_frequent_subtitle">Os itens que você adicionar nas listas aparecem aqui para reutilizar com um toque.</string>
+    <string name="history_purchase_items_count">%1$d itens</string>
+    <string name="history_recreate_list">Recriar lista</string>
+    <string name="history_recreate_dialog_title">Recriar lista de compras</string>
+    <string name="history_delete_purchase_title">Excluir registro?</string>
+    <string name="history_delete_purchase_message">Esta compra será removida do seu histórico.</string>
+    <string name="history_clear_frequent">Limpar itens frequentes</string>
+    <string name="history_clear_frequent_title">Limpar histórico de sugestões?</string>
+    <string name="history_clear_frequent_message">Todas as sugestões de autocompletar e itens frequentes serão apagadas.</string>
+    <string name="history_usage_count">Usado %1$d× </string>
+    <string name="history_add_to_list">Adicionar à lista</string>
+    <string name="history_choose_list_title">Adicionar em qual lista?</string>
+    <string name="history_no_active_list">Crie uma lista ativa primeiro para adicionar itens.</string>
+    <string name="history_snackbar_item_added">"%1$s" adicionado à lista</string>
+    <string name="history_snackbar_cleared">Histórico de sugestões limpo</string>
+
+    <!-- Reordenacao (Etapa 6) -->
+    <string name="detail_reorder_mode">Reordenar itens</string>
+    <string name="detail_reorder_done">Concluir ordem</string>
+    <string name="detail_reorder_banner">Arraste pela alça ou use as setas para reorganizar a ordem dos itens.</string>
+    <string name="detail_drag_handle_cd">Arrastar %1$s para reordenar</string>
+    <string name="detail_move_up_cd">Mover %1$s para cima</string>
+    <string name="detail_move_down_cd">Mover %1$s para baixo</string>
+
+    <!-- Placeholders temporarios (Etapa 7) -->
     <string name="placeholder_stage7_settings">As configurações de tema, idioma, backup e atualizações serão construídas na Etapa 7.</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>

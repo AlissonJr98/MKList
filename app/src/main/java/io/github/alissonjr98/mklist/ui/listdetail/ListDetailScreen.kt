@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -109,6 +110,7 @@ fun ListDetailScreen(
     val darkTheme = LocalIsDarkTheme.current
 
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
+    var isReorderMode by rememberSaveable { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showEditorSheet by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<ShoppingItem?>(null) }
@@ -207,63 +209,80 @@ fun ListDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = {
-                            showSearchBar = !showSearchBar
-                            if (!showSearchBar) viewModel.onSearchQueryChange("")
+                    if (isReorderMode) {
+                        TextButton(onClick = { isReorderMode = false }) {
+                            Text(stringResource(R.string.detail_reorder_done))
                         }
-                    ) {
-                        Icon(
-                            imageVector = if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
-                            contentDescription = stringResource(R.string.detail_search_toggle)
-                        )
-                    }
-                    IconButton(onClick = { viewModel.toggleGroupByCategory() }) {
-                        Icon(
-                            imageVector = if (uiState.groupByCategory) Icons.Rounded.Category else Icons.Rounded.ViewAgenda,
-                            contentDescription = stringResource(
-                                if (uiState.groupByCategory) R.string.detail_ungroup
-                                else R.string.detail_group_by_category
-                            )
-                        )
-                    }
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.action_more_options)
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
+                    } else {
+                        IconButton(
+                            onClick = {
+                                showSearchBar = !showSearchBar
+                                if (!showSearchBar) viewModel.onSearchQueryChange("")
+                            }
                         ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.detail_share)) },
-                                leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
-                                enabled = uiState.allItems.isNotEmpty(),
-                                onClick = {
-                                    menuExpanded = false
-                                    shareList()
-                                }
+                            Icon(
+                                imageVector = if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
+                                contentDescription = stringResource(R.string.detail_search_toggle)
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.detail_clear_checked)) },
-                                leadingIcon = { Icon(Icons.Rounded.DoneAll, contentDescription = null) },
-                                enabled = uiState.totals.checkedItemsCount > 0,
-                                onClick = {
-                                    menuExpanded = false
-                                    showClearCheckedDialog = true
-                                }
+                        }
+                        IconButton(onClick = { viewModel.toggleGroupByCategory() }) {
+                            Icon(
+                                imageVector = if (uiState.groupByCategory) Icons.Rounded.Category else Icons.Rounded.ViewAgenda,
+                                contentDescription = stringResource(
+                                    if (uiState.groupByCategory) R.string.detail_ungroup
+                                    else R.string.detail_group_by_category
+                                )
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_rename)) },
-                                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    showRenameDialog = true
-                                }
-                            )
+                        }
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MoreVert,
+                                    contentDescription = stringResource(R.string.action_more_options)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.detail_reorder_mode)) },
+                                    leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = null) },
+                                    enabled = uiState.uncheckedItems.size > 1,
+                                    onClick = {
+                                        menuExpanded = false
+                                        showSearchBar = false
+                                        viewModel.onSearchQueryChange("")
+                                        isReorderMode = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.detail_share)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+                                    enabled = uiState.allItems.isNotEmpty(),
+                                    onClick = {
+                                        menuExpanded = false
+                                        shareList()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.detail_clear_checked)) },
+                                    leadingIcon = { Icon(Icons.Rounded.DoneAll, contentDescription = null) },
+                                    enabled = uiState.totals.checkedItemsCount > 0,
+                                    onClick = {
+                                        menuExpanded = false
+                                        showClearCheckedDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_rename)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showRenameDialog = true
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -350,6 +369,13 @@ fun ListDetailScreen(
                         subtitle = stringResource(R.string.detail_search_empty_subtitle),
                         actionLabel = stringResource(R.string.action_clear),
                         onActionClick = { viewModel.onSearchQueryChange("") }
+                    )
+                }
+                isReorderMode -> {
+                    ReorderableItemsList(
+                        items = uiState.uncheckedItems,
+                        darkTheme = darkTheme,
+                        onCommitOrder = { orderedIds -> viewModel.reorderItems(orderedIds) }
                     )
                 }
                 else -> {

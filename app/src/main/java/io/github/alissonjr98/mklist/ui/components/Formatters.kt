@@ -1,11 +1,18 @@
 package io.github.alissonjr98.mklist.ui.components
 
+import java.text.DateFormat
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
+import java.util.Date
 import java.util.Locale
 
 object Formatters {
+
+    fun formatDateTime(epochMs: Long, locale: Locale = Locale.getDefault()): String {
+        val formatter = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+        return formatter.format(Date(epochMs))
+    }
 
     fun formatCurrencyCents(cents: Long, locale: Locale = Locale.getDefault()): String {
         val formatter = NumberFormat.getCurrencyInstance(locale)

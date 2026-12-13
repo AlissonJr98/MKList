@@ -119,8 +119,37 @@
     <string name="error_list_not_found">The selected list no longer exists.</string>
     <string name="error_unexpected">An unexpected error occurred. Please try again.</string>
 
-    <!-- Temporary placeholders (Stages 6 & 7) -->
-    <string name="placeholder_stage6_history">Purchase history and frequent items will be built in Stage 6.</string>
+    <!-- History and Frequent Items (Stage 6) -->
+    <string name="history_tab_purchases">Purchases</string>
+    <string name="history_tab_frequent">Frequent</string>
+    <string name="history_empty_purchases_title">No purchases recorded yet</string>
+    <string name="history_empty_purchases_subtitle">When you clear bought items from a list, the completed purchase will appear here.</string>
+    <string name="history_empty_frequent_title">No frequent items yet</string>
+    <string name="history_empty_frequent_subtitle">Items you add to your lists will show up here for one-tap reuse.</string>
+    <string name="history_purchase_items_count">%1$d items</string>
+    <string name="history_recreate_list">Recreate list</string>
+    <string name="history_recreate_dialog_title">Recreate shopping list</string>
+    <string name="history_delete_purchase_title">Delete record?</string>
+    <string name="history_delete_purchase_message">This purchase record will be removed from your history.</string>
+    <string name="history_clear_frequent">Clear frequent items</string>
+    <string name="history_clear_frequent_title">Clear suggestion history?</string>
+    <string name="history_clear_frequent_message">All autocomplete suggestions and frequent items will be removed.</string>
+    <string name="history_usage_count">Used %1$d× </string>
+    <string name="history_add_to_list">Add to list</string>
+    <string name="history_choose_list_title">Add to which list?</string>
+    <string name="history_no_active_list">Create an active list first to add items.</string>
+    <string name="history_snackbar_item_added">"%1$s" added to list</string>
+    <string name="history_snackbar_cleared">Suggestion history cleared</string>
+
+    <!-- Reordering (Stage 6) -->
+    <string name="detail_reorder_mode">Reorder items</string>
+    <string name="detail_reorder_done">Done</string>
+    <string name="detail_reorder_banner">Drag the handle or use the arrows to reorder your items.</string>
+    <string name="detail_drag_handle_cd">Drag %1$s to reorder</string>
+    <string name="detail_move_up_cd">Move %1$s up</string>
+    <string name="detail_move_down_cd">Move %1$s down</string>
+
+    <!-- Temporary placeholder (Stage 7) -->
     <string name="placeholder_stage7_settings">Theme, language, backup, and update settings will be built in Stage 7.</string>
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
