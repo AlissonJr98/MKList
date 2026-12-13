@@ -1,0 +1,37 @@
+package io.github.alissonjr98.mklist.data.local.db.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "shopping_lists",
+    indices = [
+        Index(value = ["is_archived"]),
+        Index(value = ["updated_at_epoch_ms"])
+    ]
+)
+data class ShoppingListEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "id")
+    val id: Long = 0L,
+
+    @ColumnInfo(name = "name")
+    val name: String,
+
+    @ColumnInfo(name = "is_archived")
+    val isArchived: Boolean = false,
+
+    @ColumnInfo(name = "sort_order")
+    val sortOrder: Int = 0,
+
+    @ColumnInfo(name = "reminder_at_epoch_ms")
+    val reminderAtEpochMs: Long? = null,
+
+    @ColumnInfo(name = "created_at_epoch_ms")
+    val createdAtEpochMs: Long,
+
+    @ColumnInfo(name = "updated_at_epoch_ms")
+    val updatedAtEpochMs: Long
+)

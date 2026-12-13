@@ -1,18 +1,33 @@
 # Regras R8/ProGuard do MKlist
-# Room, Hilt, OkHttp e Kotlinx Serialization ja fornecem consumer rules proprias,
-# mas mantemos salvaguardas explicitas para evitar problemas no build release.
+# Room, Hilt, OkHttp e Kotlinx Serialization fornecem consumer rules proprias,
+# mas mantemos salvaguardas explicitas para builds release com minify + shrinkResources.
 
-# Mantem classes anotadas com @Serializable (rotas tipadas e backup JSON)
--keepattributes *Annotation*, InnerClasses
+# Preserva anotacoes necessarias para Kotlinx Serialization e Hilt
+-keepattributes *Annotation*, InnerClasses, Signature, EnclosingMethod
 -dontnote kotlinx.serialization.AnnotationsKt
 
-# Mantem construtores dos Workers injetados pelo Hilt
+# Mantem DTOs de backup JSON e rotas tipadas do Navigation Compose
+-keep @kotlinx.serialization.Serializable class io.github.alissonjr98.mklist.** { *; }
+-keepclassmembers class io.github.alissonjr98.mklist.** {
+    *** Companion;
+}
+-keepclasseswithmembers class io.github.alissonjr98.mklist.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Mantem entidades e DAOs do Room e construtores dos Workers injetados pelo Hilt
+-keep class io.github.alissonjr98.mklist.data.local.db.** { *; }
 -keep class * extends androidx.work.CoroutineWorker {
     public <init>(...);
 }
+
+# Salvaguardas para OkHttp (flavor github)
+-dontwarn okhttp3.**
+-dontwarn okio.**
 
 # Remove logs de debug no build release
 -assumenosideeffects class android.util.Log {
     public static int d(...);
     public static int v(...);
+    public static int i(...);
 }

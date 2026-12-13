@@ -1,12 +1,248 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MKlist</string>
-    <string name="setup_welcome_title">Welcome to MKlist</string>
-    <string name="setup_welcome_subtitle">Project foundation configured with Jetpack Compose, Material 3, Hilt, and distribution flavors.</string>
-    <string name="setup_flavor_label">Active flavor: %1$s</string>
-    <string name="setup_version_label">Version: %1$s (code %2$d)</string>
-    <string name="setup_updater_label">Update channel: %1$s</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_history">History</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_clear">Clear</string>
+
+    <!-- Lists screen -->
+    <string name="lists_tab_active">Active</string>
+    <string name="lists_tab_archived">Archived</string>
+    <string name="lists_new_button">New list</string>
+    <string name="lists_create_title">New shopping list</string>
+    <string name="lists_rename_title">Rename list</string>
+    <string name="lists_duplicate_title">Duplicate list</string>
+    <string name="lists_name_label">List name</string>
+    <string name="lists_name_placeholder">e.g., Monthly groceries</string>
+    <string name="lists_copy_suffix">%1$s (copy)</string>
+    <string name="lists_delete_title">Delete list?</string>
+    <string name="lists_delete_message">The list "%1$s" and all of its items will be permanently deleted.</string>
+    <string name="lists_items_progress">%1$d/%2$d items</string>
+    <string name="lists_empty_active_title">No lists yet</string>
+    <string name="lists_empty_active_subtitle">Create your first shopping list to organize by aisle and track your estimated total.</string>
+    <string name="lists_empty_archived_title">No archived lists</string>
+    <string name="lists_empty_archived_subtitle">Archived lists stay saved here in case you want to review or restore them later.</string>
+    <string name="lists_snackbar_duplicated">List duplicated successfully</string>
+    <string name="lists_snackbar_archived">List archived</string>
+    <string name="lists_snackbar_unarchived">List moved to active</string>
+    <string name="lists_snackbar_deleted">List deleted</string>
+    <string name="lists_reminder_active">Reminder set</string>
+
+    <!-- List detail screen -->
+    <string name="detail_search_hint">Search items in list…</string>
+    <string name="detail_search_toggle">Search items</string>
+    <string name="detail_group_by_category">Group by aisle</string>
+    <string name="detail_ungroup">Show flat list</string>
+    <string name="detail_clear_checked">Clear bought items</string>
+    <string name="detail_clear_checked_title">Clear bought items?</string>
+    <string name="detail_clear_checked_message">The %1$d checked items will be removed from this list and saved to your purchase history.</string>
+    <string name="detail_share">Share list</string>
+    <string name="detail_add_item">Add item</string>
+    <string name="detail_checked_section">Bought (%1$d)</string>
+    <string name="detail_checked_section_plain">Bought</string>
+    <string name="detail_estimated_total">Estimated total</string>
+    <string name="detail_checked_total">In cart</string>
+    <string name="detail_items_remaining">%1$d left</string>
+    <string name="detail_empty_title">Your list is empty</string>
+    <string name="detail_empty_subtitle">Tap "Add item" to start adding groceries with category, quantity, and optional price.</string>
+    <string name="detail_search_empty_title">No matching items</string>
+    <string name="detail_search_empty_subtitle">Try another keyword or clear your search filter.</string>
+    <string name="detail_list_not_found">This list could not be found.</string>
+    <string name="detail_snackbar_item_checked">"%1$s" marked as bought</string>
+    <string name="detail_snackbar_item_unchecked">"%1$s" unmarked</string>
+    <string name="detail_snackbar_item_deleted">"%1$s" deleted</string>
+    <string name="detail_snackbar_cleared">%1$d items saved to history and cleared</string>
+    <string name="detail_swipe_check">Toggle bought status</string>
+    <string name="detail_swipe_delete">Delete item</string>
+    <string name="detail_checkbox_cd">Mark %1$s as bought</string>
+    <string name="detail_item_edit_cd">Edit %1$s</string>
+
+    <!-- Item editor sheet -->
+    <string name="item_editor_title_add">Add item</string>
+    <string name="item_editor_title_edit">Edit item</string>
+    <string name="item_editor_name_label">Item name</string>
+    <string name="item_editor_name_placeholder">e.g., Brown rice</string>
+    <string name="item_editor_suggestions_label">From your history</string>
+    <string name="item_editor_quantity_label">Quantity</string>
+    <string name="item_editor_decrease_qty">Decrease quantity</string>
+    <string name="item_editor_increase_qty">Increase quantity</string>
+    <string name="item_editor_unit_label">Unit</string>
+    <string name="item_editor_category_label">Category (aisle)</string>
+    <string name="item_editor_price_label">Estimated unit price (optional)</string>
+    <string name="item_editor_price_placeholder">0.00</string>
+    <string name="item_editor_note_label">Note (optional)</string>
+    <string name="item_editor_note_placeholder">e.g., preferred brand or ripeness</string>
+
+    <!-- Supermarket categories -->
+    <string name="category_produce">Produce</string>
+    <string name="category_bakery">Bakery</string>
+    <string name="category_butcher">Butcher</string>
+    <string name="category_dairy">Dairy</string>
+    <string name="category_beverages">Beverages</string>
+    <string name="category_grocery">Pantry</string>
+    <string name="category_frozen">Frozen</string>
+    <string name="category_cleaning">Cleaning</string>
+    <string name="category_hygiene">Personal Care</string>
+    <string name="category_pet">Pet</string>
+    <string name="category_other">Other</string>
+
+    <!-- Units -->
+    <string name="unit_unit">pc</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_gram">g</string>
+    <string name="unit_liter">L</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_pack">pack</string>
+    <string name="unit_box">box</string>
+
+    <!-- Validation errors -->
+    <string name="error_list_name_empty">Please enter a name for the list.</string>
+    <string name="error_list_name_too_long">List name can be at most %1$d characters.</string>
+    <string name="error_item_name_empty">Please enter the item name.</string>
+    <string name="error_item_name_too_long">Item name can be at most %1$d characters.</string>
+    <string name="error_invalid_quantity">Please enter a quantity greater than zero.</string>
+    <string name="error_invalid_price">Please enter a valid price (e.g., 12.50).</string>
+    <string name="error_note_too_long">Note can be at most %1$d characters.</string>
+    <string name="error_list_not_found">The selected list no longer exists.</string>
+    <string name="error_unexpected">An unexpected error occurred. Please try again.</string>
+
+    <!-- History and Frequent Items (Stage 6) -->
+    <string name="history_tab_purchases">Purchases</string>
+    <string name="history_tab_frequent">Frequent</string>
+    <string name="history_empty_purchases_title">No purchases recorded yet</string>
+    <string name="history_empty_purchases_subtitle">When you clear bought items from a list, the completed purchase will appear here.</string>
+    <string name="history_empty_frequent_title">No frequent items yet</string>
+    <string name="history_empty_frequent_subtitle">Items you add to your lists will show up here for one-tap reuse.</string>
+    <string name="history_purchase_items_count">%1$d items</string>
+    <string name="history_recreate_list">Recreate list</string>
+    <string name="history_recreate_dialog_title">Recreate shopping list</string>
+    <string name="history_delete_purchase_title">Delete record?</string>
+    <string name="history_delete_purchase_message">This purchase record will be removed from your history.</string>
+    <string name="history_clear_frequent">Clear frequent items</string>
+    <string name="history_clear_frequent_title">Clear suggestion history?</string>
+    <string name="history_clear_frequent_message">All autocomplete suggestions and frequent items will be removed.</string>
+    <string name="history_usage_count">Used %1$d× </string>
+    <string name="history_add_to_list">Add to list</string>
+    <string name="history_choose_list_title">Add to which list?</string>
+    <string name="history_no_active_list">Create an active list first to add items.</string>
+    <string name="history_snackbar_item_added">"%1$s" added to list</string>
+    <string name="history_snackbar_cleared">Suggestion history cleared</string>
+
+    <!-- Reordering (Stage 6) -->
+    <string name="detail_reorder_mode">Reorder items</string>
+    <string name="detail_reorder_done">Done</string>
+    <string name="detail_reorder_banner">Drag the handle or use the arrows to reorder your items.</string>
+    <string name="detail_drag_handle_cd">Drag %1$s to reorder</string>
+    <string name="detail_move_up_cd">Move %1$s up</string>
+    <string name="detail_move_down_cd">Move %1$s down</string>
+
+    <!-- Onboarding (Stage 7) -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page1_title">Shop by aisle</string>
+    <string name="onboarding_page1_desc">Create multiple lists and group items automatically by supermarket aisle so you finish shopping faster.</string>
+    <string name="onboarding_page2_title">Track your budget</string>
+    <string name="onboarding_page2_desc">Add optional prices and watch your estimated total and in-cart spending update in real time.</string>
+    <string name="onboarding_page3_title">Private &amp; 100% offline</string>
+    <string name="onboarding_page3_desc">Your lists stay solely on your device, with no accounts or tracking. Back up to JSON whenever you want.</string>
+
+    <!-- Settings (Stage 7) -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_colors_title">Dynamic colors (Material You)</string>
+    <string name="settings_dynamic_colors_subtitle">Adapts app colors to your Android 12+ wallpaper</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_pt">Português</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_section_lists">Lists</string>
+    <string name="settings_group_by_aisle_title">Group by aisle</string>
+    <string name="settings_group_by_aisle_subtitle">Automatically organizes items by supermarket category</string>
+    <string name="settings_section_backup">Backup &amp; restore</string>
+    <string name="settings_backup_description">Export or restore your lists as JSON using Android’s native file picker, with no storage permissions required.</string>
+    <string name="settings_backup_export">Export</string>
+    <string name="settings_backup_restore">Restore</string>
+    <string name="settings_backup_restore_confirm_title">Restore backup?</string>
+    <string name="settings_backup_restore_confirm_message">Your current lists will be replaced with the lists from the selected file. We recommend exporting a backup first.</string>
+    <string name="settings_backup_export_success">JSON backup saved successfully</string>
+    <string name="settings_backup_restore_success">Restored: %1$d lists and %2$d items</string>
+    <string name="settings_backup_error_too_large">The selected file is too large (maximum 5 MB).</string>
+    <string name="settings_backup_error_invalid_json">Invalid or corrupted file. Please select a JSON backup created by MKlist.</string>
+    <string name="settings_backup_error_schema">This backup was created by a newer version of MKlist.</string>
+    <string name="settings_backup_error_empty">The backup file contains no lists.</string>
+    <string name="settings_backup_error_io">Could not read or write the selected file.</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_update_channel_info">Active channel: %1$s</string>
+    <string name="settings_section_about">About MKlist</string>
+    <string name="settings_version_info">Version %1$s (code %2$d) • %3$s flavor</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <!-- Reminders & Notifications (Stage 8) -->
+    <string name="reminder_channel_name">Shopping reminders</string>
+    <string name="reminder_channel_description">Scheduled notifications to remind you about your shopping lists.</string>
+    <string name="reminder_notification_title">Time to shop: %1$s</string>
+    <string name="reminder_notification_body_remaining">You have %1$d remaining items on this list.</string>
+    <string name="reminder_notification_body_generic">Tap to open your shopping list.</string>
+    <string name="reminder_menu_item">Reminder</string>
+    <string name="reminder_dialog_title">Schedule reminder</string>
+    <string name="reminder_current_label">Scheduled for: %1$s</string>
+    <string name="reminder_preset_1h">In 1 hour</string>
+    <string name="reminder_preset_today_18">Today at 18:00</string>
+    <string name="reminder_preset_tomorrow_9">Tomorrow at 09:00</string>
+    <string name="reminder_preset_custom">Choose date &amp; time…</string>
+    <string name="reminder_pick_time_title">Pick a time</string>
+    <string name="reminder_remove">Remove reminder</string>
+    <string name="reminder_snackbar_scheduled">Reminder set for %1$s</string>
+    <string name="reminder_snackbar_cancelled">Reminder removed</string>
+    <string name="reminder_permission_denied">Notification permission denied. Enable it in system settings to receive reminders.</string>
+
+    <!-- Auto-updater (Stage 11) -->
+    <string name="updater_check_button">Check for updates</string>
+    <string name="updater_checking">Checking…</string>
+    <string name="updater_up_to_date">You are already using the latest version of MKlist.</string>
+    <string name="updater_wifi_only_title">Download on Wi-Fi only</string>
+    <string name="updater_wifi_only_subtitle">Avoids using mobile data when downloading a new release</string>
+    <string name="updater_available_title">New version available (%1$s)</string>
+    <string name="updater_default_changelog">General improvements and stability fixes.</string>
+    <string name="updater_action_update">Update</string>
+    <string name="updater_action_later">Later</string>
+    <string name="updater_action_ignore">Ignore</string>
+    <string name="updater_action_install">Install now</string>
+    <string name="updater_downloading_title">Downloading MKlist %1$s…</string>
+    <string name="updater_verifying_title">Verifying integrity</string>
+    <string name="updater_verifying_desc">Checking the SHA-256 checksum of the downloaded APK before installing…</string>
+    <string name="updater_permission_title">Allow installs from MKlist</string>
+    <string name="updater_permission_message">To install updates directly from GitHub Releases, Android requires enabling "Allow from this source" for MKlist. Once enabled, return and tap Install.</string>
+    <string name="updater_permission_action">Open settings</string>
+    <string name="updater_ready_title">Update %1$s verified!</string>
+    <string name="updater_ready_message">The SHA-256 checksum matched. Tap "Install now" to finish updating.</string>
+    <string name="updater_play_protect_note">Note: For apps installed outside Google Play, Play Protect may show a standard warning. MKlist verifies the official release SHA-256 hash before installing.</string>
+    <string name="updater_error_no_internet">No internet connection. Please try again later.</string>
+    <string name="updater_error_rate_limited">GitHub API rate limit reached. Please wait a few minutes and try again.</string>
+    <string name="updater_error_no_release">No published release was found in the repository yet.</string>
+    <string name="updater_error_missing_assets">The release is missing the APK or its .sha256 checksum file.</string>
+    <string name="updater_error_storage">Not enough free storage space to download the update.</string>
+    <string name="updater_error_wifi_required">Connect to Wi-Fi or turn off "Download on Wi-Fi only".</string>
+    <string name="updater_error_checksum">SHA-256 verification failed! The file was deleted for your safety.</string>
+    <string name="updater_error_cancelled">Download cancelled.</string>
+    <string name="updater_error_unknown">Could not complete the update. Please try again.</string>
+
     <string name="setup_updater_github">GitHub Releases</string>
     <string name="setup_updater_play">Google Play In-App Updates</string>
-    <string name="setup_status_ready">Ready for Stage 3 (Room Data Layer)</string>
 </resources>

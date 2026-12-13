@@ -1,0 +1,60 @@
+package io.github.alissonjr98.mklist.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.github.alissonjr98.mklist.data.local.datastore.DataStoreUserPreferencesRepository
+import io.github.alissonjr98.mklist.data.local.db.RoomTransactionRunner
+import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
+import io.github.alissonjr98.mklist.data.reminder.WorkManagerReminderScheduler
+import io.github.alissonjr98.mklist.data.repository.RoomHistoryRepository
+import io.github.alissonjr98.mklist.data.repository.RoomShoppingListRepository
+import io.github.alissonjr98.mklist.data.repository.SystemTimeProvider
+import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
+import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
+import io.github.alissonjr98.mklist.domain.repository.TimeProvider
+import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindShoppingListRepository(
+        impl: RoomShoppingListRepository
+    ): ShoppingListRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHistoryRepository(
+        impl: RoomHistoryRepository
+    ): HistoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserPreferencesRepository(
+        impl: DataStoreUserPreferencesRepository
+    ): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTransactionRunner(
+        impl: RoomTransactionRunner
+    ): TransactionRunner
+
+    @Binds
+    @Singleton
+    abstract fun bindTimeProvider(
+        impl: SystemTimeProvider
+    ): TimeProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindReminderScheduler(
+        impl: WorkManagerReminderScheduler
+    ): ReminderScheduler
+}
