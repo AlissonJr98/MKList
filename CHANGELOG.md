@@ -4,6 +4,15 @@ Todas as mudanças relevantes do **MKlist** serão documentadas neste arquivo.
 
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-13
+### Adicionado
+- **Nova Lista por Supermercado + Data automática + GPS:** ao criar uma lista, a data de hoje já vem preenchida automaticamente (com calendário opcional), o botão de GPS localiza supermercados próximos (via histórico offline por coordenada + OpenStreetMap gratuito), gera o nome automático (`Mercado • DD/MM/AAAA`), salva o mercado no histórico e oferece **Repetir última compra deste mercado** com 1 toque.
+- **Leitor de Código de Barras (CameraX + ML Kit offline) + Modo Mercado:** identifica produtos na memória local instantânea ou via Open Food Facts / Open Products Facts (trazendo nome, categoria e foto real da embalagem), **decodifica etiquetas de balança brasileira** (EAN-13 iniciando com `2`), compara automaticamente com o preço da compra anterior e já pode marcar o item no carrinho.
+- **100 fotos realistas de estúdio (WebP offline)** embutidas no catálogo de produtos (ex.: esponja de lavar louça, arroz, feijão, carnes, frutas, laticínios, higiene e limpeza — apenas ~309 KB no total) + botão **Tirar foto com a câmera** direto no editor de item.
+- **Comparador de Preços por Supermercado:** o pop-up comparativo agora destaca o supermercado da última compra e onde foi encontrado o menor preço registrado.
+- **Calculadora "Qual compensa mais? (kg / L / un)":** compare duas embalagens de tamanhos diferentes na prateleira e descubra instantaneamente qual economiza mais.
+- **Migração segura Room `v2 → v3`:** novas tabelas `supermarkets` e `barcode_products`, preservando 100% das listas e históricos das versões anteriores.
+
 ## [1.1.0] - 2026-12-13
 ### Adicionado
 - **Logo oficial MKList** aplicada como ícone adaptativo (`mdpi` a `xxxhdpi`), monocromático (Android 13+), legado (Android 7) e artes atualizadas da Play Store.

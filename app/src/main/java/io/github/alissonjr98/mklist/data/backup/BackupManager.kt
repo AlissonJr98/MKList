@@ -53,6 +53,8 @@ class BackupManager @Inject constructor(
                         name = list.name,
                         isArchived = list.isArchived,
                         budgetCents = list.budgetCents,
+                        supermarketName = list.supermarketName,
+                        shoppingDateEpochMs = list.shoppingDateEpochMs,
                         createdAtEpochMs = list.createdAtEpochMs,
                         updatedAtEpochMs = list.updatedAtEpochMs,
                         items = items.map { item ->
@@ -109,6 +111,10 @@ class BackupManager @Inject constructor(
                     isArchived = listDto.isArchived,
                     budgetCents = listDto.budgetCents?.takeIf { it > 0L }
                         ?.coerceAtMost(InputValidators.MAX_UNIT_PRICE_CENTS),
+                    supermarketName = listDto.supermarketName?.let {
+                        InputValidators.sanitizeSingleLine(it).take(InputValidators.MAX_LIST_NAME_LENGTH)
+                    }?.takeIf { it.isNotEmpty() },
+                    shoppingDateEpochMs = listDto.shoppingDateEpochMs?.takeIf { it > 0L },
                     createdAtEpochMs = listDto.createdAtEpochMs.takeIf { it > 0L } ?: now,
                     updatedAtEpochMs = listDto.updatedAtEpochMs.takeIf { it > 0L } ?: now
                 )

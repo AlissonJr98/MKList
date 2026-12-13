@@ -11,6 +11,7 @@ import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.SaveShoppingItemUseCase
+import io.github.alissonjr98.mklist.testutil.FakeBarcodeProductRepository
 import io.github.alissonjr98.mklist.testutil.FakeHistoryRepository
 import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
@@ -36,6 +37,7 @@ class ListDetailViewModelTest {
 
     private lateinit var listRepo: FakeShoppingListRepository
     private lateinit var historyRepo: FakeHistoryRepository
+    private lateinit var barcodeRepo: FakeBarcodeProductRepository
     private lateinit var prefsRepo: FakeUserPreferencesRepository
     private lateinit var reminderScheduler: FakeReminderScheduler
     private lateinit var viewModel: ListDetailViewModel
@@ -45,6 +47,7 @@ class ListDetailViewModelTest {
     fun setup() = runTest {
         listRepo = FakeShoppingListRepository()
         historyRepo = FakeHistoryRepository()
+        barcodeRepo = FakeBarcodeProductRepository()
         prefsRepo = FakeUserPreferencesRepository()
         reminderScheduler = FakeReminderScheduler()
         listId = listRepo.createList("Churrasco")
@@ -54,6 +57,7 @@ class ListDetailViewModelTest {
             savedStateHandle = SavedStateHandle(mapOf(ListDetailViewModel.ARG_LIST_ID to listId)),
             shoppingListRepository = listRepo,
             historyRepository = historyRepo,
+            barcodeProductRepository = barcodeRepo,
             userPreferencesRepository = prefsRepo,
             reminderScheduler = reminderScheduler,
             saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),

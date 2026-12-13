@@ -9,12 +9,24 @@ import javax.inject.Inject
 class CreateShoppingListUseCase @Inject constructor(
     private val repository: ShoppingListRepository
 ) {
-    suspend operator fun invoke(rawName: String): AppResult<Long> {
+    suspend operator fun invoke(
+        rawName: String,
+        supermarketName: String? = null,
+        shoppingDateEpochMs: Long? = null,
+        copyFromListId: Long? = null
+    ): AppResult<Long> {
         val validName = when (val validation = InputValidators.validateListName(rawName)) {
             is AppResult.Error -> return validation
             is AppResult.Success -> validation.data
         }
-        return runDomainAction { repository.createList(validName) }
+        return runDomainAction {
+            repository.createList(
+                name = validName,
+                supermarketName = supermarketName,
+                shoppingDateEpochMs = shoppingDateEpochMs,
+                copyFromListId = copyFromListId
+            )
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package io.github.alissonjr98.mklist.data.local.mapper
 
+import io.github.alissonjr98.mklist.data.local.db.entity.BarcodeProductEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ItemHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PriceHistoryEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryItemEntity
@@ -7,6 +8,8 @@ import io.github.alissonjr98.mklist.data.local.db.entity.PurchaseHistoryWithItem
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingItemEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListEntity
 import io.github.alissonjr98.mklist.data.local.db.entity.ShoppingListWithItems
+import io.github.alissonjr98.mklist.data.local.db.entity.SupermarketEntity
+import io.github.alissonjr98.mklist.domain.model.BarcodeProduct
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PriceHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PurchaseRecord
@@ -14,6 +17,7 @@ import io.github.alissonjr98.mklist.domain.model.PurchaseRecordItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
+import io.github.alissonjr98.mklist.domain.model.Supermarket
 
 fun ShoppingListEntity.toDomain(): ShoppingList = ShoppingList(
     id = id,
@@ -21,6 +25,8 @@ fun ShoppingListEntity.toDomain(): ShoppingList = ShoppingList(
     isArchived = isArchived,
     sortOrder = sortOrder,
     budgetCents = budgetCents,
+    supermarketName = supermarketName,
+    shoppingDateEpochMs = shoppingDateEpochMs,
     reminderAtEpochMs = reminderAtEpochMs,
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs
@@ -32,6 +38,8 @@ fun ShoppingList.toEntity(): ShoppingListEntity = ShoppingListEntity(
     isArchived = isArchived,
     sortOrder = sortOrder,
     budgetCents = budgetCents,
+    supermarketName = supermarketName,
+    shoppingDateEpochMs = shoppingDateEpochMs,
     reminderAtEpochMs = reminderAtEpochMs,
     createdAtEpochMs = createdAtEpochMs,
     updatedAtEpochMs = updatedAtEpochMs
@@ -111,7 +119,41 @@ fun PriceHistoryEntity.toDomain(): PriceHistoryEntry = PriceHistoryEntry(
     displayName = displayName,
     priceCents = priceCents,
     listName = listName,
+    supermarketName = supermarketName,
     recordedAtEpochMs = recordedAtEpochMs
+)
+
+fun SupermarketEntity.toDomain(): Supermarket = Supermarket(
+    id = id,
+    normalizedName = normalizedName,
+    displayName = displayName,
+    latitude = latitude,
+    longitude = longitude,
+    address = address,
+    usageCount = usageCount,
+    lastUsedEpochMs = lastUsedEpochMs
+)
+
+fun BarcodeProductEntity.toDomain(): BarcodeProduct = BarcodeProduct(
+    barcode = barcode,
+    name = name,
+    brand = brand,
+    category = category,
+    unit = unit,
+    defaultQuantity = defaultQuantity,
+    photoPath = photoPath,
+    updatedAtEpochMs = updatedAtEpochMs
+)
+
+fun BarcodeProduct.toEntity(): BarcodeProductEntity = BarcodeProductEntity(
+    barcode = barcode,
+    name = name,
+    brand = brand,
+    category = category,
+    unit = unit,
+    defaultQuantity = defaultQuantity,
+    photoPath = photoPath,
+    updatedAtEpochMs = updatedAtEpochMs
 )
 
 fun PurchaseHistoryWithItems.toDomain(): PurchaseRecord = PurchaseRecord(

@@ -69,7 +69,7 @@ class RoomHistoryRepository @Inject constructor(
         if (records.isEmpty()) return null
 
         val latest = records.first()
-        val lowest = records.minOf { it.priceCents }
+        val lowestRecord = records.minBy { it.priceCents }
         val highest = records.maxOf { it.priceCents }
         return PriceComparison(
             normalizedName = normalized,
@@ -77,7 +77,10 @@ class RoomHistoryRepository @Inject constructor(
             lastPriceCents = latest.priceCents,
             lastRecordedAtEpochMs = latest.recordedAtEpochMs,
             lastListName = latest.listName,
-            lowestPriceCents = lowest,
+            lastSupermarketName = latest.supermarketName,
+            lowestPriceCents = lowestRecord.priceCents,
+            lowestSupermarketName = lowestRecord.supermarketName,
+            lowestRecordedAtEpochMs = lowestRecord.recordedAtEpochMs,
             highestPriceCents = highest,
             recordsCount = records.size
         )

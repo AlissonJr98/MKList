@@ -20,6 +20,7 @@ data class PriceHistoryEntry(
     val displayName: String,
     val priceCents: Long,
     val listName: String,
+    val supermarketName: String? = null,
     val recordedAtEpochMs: Long
 )
 
@@ -29,7 +30,10 @@ data class PriceComparison(
     val lastPriceCents: Long,
     val lastRecordedAtEpochMs: Long,
     val lastListName: String,
+    val lastSupermarketName: String? = null,
     val lowestPriceCents: Long,
+    val lowestSupermarketName: String? = null,
+    val lowestRecordedAtEpochMs: Long = lastRecordedAtEpochMs,
     val highestPriceCents: Long,
     val recordsCount: Int
 ) {

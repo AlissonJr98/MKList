@@ -4,16 +4,20 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.alissonjr98.mklist.data.barcode.OpenFoodFactsBarcodeRepository
 import io.github.alissonjr98.mklist.data.local.datastore.DataStoreUserPreferencesRepository
 import io.github.alissonjr98.mklist.data.local.db.RoomTransactionRunner
 import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
 import io.github.alissonjr98.mklist.data.reminder.WorkManagerReminderScheduler
 import io.github.alissonjr98.mklist.data.repository.RoomHistoryRepository
 import io.github.alissonjr98.mklist.data.repository.RoomShoppingListRepository
+import io.github.alissonjr98.mklist.data.repository.RoomSupermarketRepository
 import io.github.alissonjr98.mklist.data.repository.SystemTimeProvider
+import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
+import io.github.alissonjr98.mklist.domain.repository.SupermarketRepository
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import javax.inject.Singleton
@@ -57,4 +61,16 @@ abstract class RepositoryModule {
     abstract fun bindReminderScheduler(
         impl: WorkManagerReminderScheduler
     ): ReminderScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindSupermarketRepository(
+        impl: RoomSupermarketRepository
+    ): SupermarketRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBarcodeProductRepository(
+        impl: OpenFoodFactsBarcodeRepository
+    ): BarcodeProductRepository
 }

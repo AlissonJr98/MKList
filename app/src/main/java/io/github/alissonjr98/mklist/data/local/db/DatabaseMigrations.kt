@@ -44,5 +44,60 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * Migracao v2 -> v3 (v1.2.0):
+     * - Adiciona supermercado e data da compra em `shopping_lists`.
+     * - Adiciona `supermarket_name` em `price_history` para comparador por mercado.
+     * - Cria tabelas `supermarkets` (historico + GPS offline) e `barcode_products` (cache de codigos de barras).
+     */
+    val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN supermarket_name TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN shopping_date_epoch_ms INTEGER DEFAULT NULL")
+            db.execSQL("ALTER TABLE price_history ADD COLUMN supermarket_name TEXT DEFAULT NULL")
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `supermarkets` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `normalized_name` TEXT NOT NULL,
+                    `display_name` TEXT NOT NULL,
+                    `latitude` REAL,
+                    `longitude` REAL,
+                    `address` TEXT NOT NULL,
+                    `usage_count` INTEGER NOT NULL,
+                    `last_used_epoch_ms` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS `index_supermarkets_normalized_name`
+                ON `supermarkets` (`normalized_name`)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `index_supermarkets_usage_count`
+                ON `supermarkets` (`usage_count`)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `barcode_products` (
+                    `barcode` TEXT NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `brand` TEXT NOT NULL,
+                    `category` TEXT NOT NULL,
+                    `unit` TEXT NOT NULL,
+                    `default_quantity` REAL NOT NULL,
+                    `photo_path` TEXT,
+                    `updated_at_epoch_ms` INTEGER NOT NULL,
+                    PRIMARY KEY(`barcode`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingBasket
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -98,6 +99,9 @@ fun ListsScreen(
     viewModel: ListsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentSupermarkets by viewModel.recentSupermarkets.collectAsStateWithLifecycle()
+    val gpsState by viewModel.gpsState.collectAsStateWithLifecycle()
+    val previousListForMarket by viewModel.previousListForMarket.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var activeDialog by remember { mutableStateOf<ListDialogState?>(null) }
@@ -242,13 +246,27 @@ fun ListsScreen(
 
     when (val dialog = activeDialog) {
         ListDialogState.Create -> {
-            ListNameDialog(
-                title = stringResource(R.string.lists_create_title),
-                initialValue = "",
-                confirmLabel = stringResource(R.string.action_save),
-                onDismiss = { activeDialog = null },
-                onConfirm = { name ->
-                    viewModel.createList(name)
+            CreateListBottomSheet(
+                recentSupermarkets = recentSupermarkets,
+                gpsState = gpsState,
+                previousListForSelectedMarket = previousListForMarket,
+                onSupermarketNameChanged = viewModel::onSupermarketSelectionChanged,
+                onRequestGpsSearch = viewModel::searchNearbySupermarkets,
+                onDismiss = {
+                    viewModel.resetCreateSheetState()
+                    activeDialog = null
+                },
+                onConfirmCreate = { listName, marketName, dateMs, lat, lon, address, copyId ->
+                    viewModel.createList(
+                        rawName = listName,
+                        supermarketName = marketName,
+                        shoppingDateEpochMs = dateMs,
+                        latitude = lat,
+                        longitude = lon,
+                        address = address,
+                        copyFromListId = copyId
+                    )
+                    viewModel.resetCreateSheetState()
                     activeDialog = null
                 }
             )
@@ -340,12 +358,25 @@ private fun ShoppingListCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = summary.list.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (!summary.list.supermarketName.isNullOrBlank()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Storefront,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Text(
+                            text = summary.list.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

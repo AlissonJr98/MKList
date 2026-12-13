@@ -48,19 +48,46 @@ class RoomShoppingListRepository @Inject constructor(
     override suspend fun getListById(listId: Long): ShoppingList? =
         listDao.getById(listId)?.toDomain()
 
-    override suspend fun createList(name: String): Long = transactionRunner.runInTransaction {
+    override suspend fun getLatestListForSupermarket(supermarketName: String): ShoppingList? =
+        listDao.getLatestBySupermarketName(supermarketName.trim())?.toDomain()
+
+    override suspend fun createList(
+        name: String,
+        supermarketName: String?,
+        shoppingDateEpochMs: Long?,
+        copyFromListId: Long?
+    ): Long = transactionRunner.runInTransaction {
         val now = timeProvider.nowEpochMs()
         val nextSortOrder = listDao.getMaxSortOrder() + 1
-        listDao.insert(
+        val newListId = listDao.insert(
             ShoppingListEntity(
                 name = name.trim(),
                 isArchived = false,
                 sortOrder = nextSortOrder,
+                supermarketName = supermarketName?.trim()?.takeIf { it.isNotEmpty() },
+                shoppingDateEpochMs = shoppingDateEpochMs,
                 reminderAtEpochMs = null,
                 createdAtEpochMs = now,
                 updatedAtEpochMs = now
             )
         )
+        if (copyFromListId != null) {
+            val sourceItems = itemDao.getByListId(copyFromListId)
+            if (sourceItems.isNotEmpty()) {
+                val copied = sourceItems.mapIndexed { index, item ->
+                    item.copy(
+                        id = 0L,
+                        listId = newListId,
+                        isChecked = false,
+                        sortOrder = index,
+                        createdAtEpochMs = now,
+                        updatedAtEpochMs = now
+                    )
+                }
+                itemDao.insertAll(copied)
+            }
+        }
+        newListId
     }
 
     override suspend fun renameList(listId: Long, newName: String) {
@@ -178,11 +205,12 @@ class RoomShoppingListRepository @Inject constructor(
             incrementUsage = isNew
         )
         if (item.estimatedPriceCents != null && item.estimatedPriceCents > 0L) {
-            val listName = listDao.getById(item.listId)?.name.orEmpty()
+            val listEntity = listDao.getById(item.listId)
             recordPriceSnapshot(
                 displayName = sanitizedName,
                 priceCents = item.estimatedPriceCents,
-                listName = listName,
+                listName = listEntity?.name.orEmpty(),
+                supermarketName = listEntity?.supermarketName,
                 nowEpochMs = now
             )
         }
@@ -349,6 +377,7 @@ class RoomShoppingListRepository @Inject constructor(
         displayName: String,
         priceCents: Long,
         listName: String,
+        supermarketName: String?,
         nowEpochMs: Long
     ) {
         val normalized = TextNormalizer.normalizeItemName(displayName)
@@ -358,6 +387,7 @@ class RoomShoppingListRepository @Inject constructor(
         val samePriceRecently = latest != null &&
             latest.priceCents == priceCents &&
             latest.listName == listName &&
+            latest.supermarketName == supermarketName &&
             (nowEpochMs - latest.recordedAtEpochMs) < DUPLICATE_PRICE_WINDOW_MS
 
         if (!samePriceRecently) {
@@ -367,6 +397,7 @@ class RoomShoppingListRepository @Inject constructor(
                     displayName = displayName,
                     priceCents = priceCents,
                     listName = listName,
+                    supermarketName = supermarketName,
                     recordedAtEpochMs = nowEpochMs
                 )
             )

@@ -20,8 +20,12 @@ workManager = "2.11.2"
 coroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
 
-# Atualizadores (isolados por flavor)
+# Rede, Camera e Leitor de Codigo de Barras
 okhttp = "5.5.1"
+camerax = "1.7.0"
+mlkitBarcode = "17.3.0"
+
+# Atualizador flavor play
 playAppUpdate = "2.1.0"
 
 # Testes
@@ -74,8 +78,15 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
-# Flavor github ONLY
+# Rede (HTTPS: OpenStreetMap, Open Food Facts e atualizador github)
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+
+# CameraX + ML Kit Barcode Scanning (leitor offline de codigo de barras)
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcode" }
 
 # Flavor play ONLY
 play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }

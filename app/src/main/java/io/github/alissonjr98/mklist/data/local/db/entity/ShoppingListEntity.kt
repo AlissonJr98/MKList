@@ -29,6 +29,12 @@ data class ShoppingListEntity(
     @ColumnInfo(name = "budget_cents")
     val budgetCents: Long? = null,
 
+    @ColumnInfo(name = "supermarket_name")
+    val supermarketName: String? = null,
+
+    @ColumnInfo(name = "shopping_date_epoch_ms")
+    val shoppingDateEpochMs: Long? = null,
+
     @ColumnInfo(name = "reminder_at_epoch_ms")
     val reminderAtEpochMs: Long? = null,
 

@@ -1,8 +1,12 @@
 package io.github.alissonjr98.mklist.ui.listdetail
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -137,6 +142,31 @@ fun ItemEditorBottomSheet(
         }
     }
 
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val capturedUri = pendingCameraUri
+        pendingCameraUri = null
+        if (success && capturedUri != null) {
+            scope.launch {
+                val saved = photoManager.savePhotoFromUri(capturedUri)
+                if (saved != null) photoPath = saved
+            }
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val (uri, _) = photoManager.createCameraCaptureUri()
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        }
+    }
+
     val liveTypedPriceCents = remember(priceText) {
         when (val res = InputValidators.parsePriceToCents(priceText)) {
             is AppResult.Success -> res.data
@@ -226,11 +256,11 @@ fun ItemEditorBottomSheet(
                 style = MaterialTheme.typography.titleLarge
             )
 
-            // Foto / avatar visual do item + Photo Picker nativo (sem permissao!)
+            // Foto / avatar visual do item + Galeria (sem permissao) + Camera
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ItemThumbnail(
                     itemName = name,
@@ -247,17 +277,35 @@ fun ItemEditorBottomSheet(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AddAPhoto,
+                        imageVector = Icons.Rounded.PhotoLibrary,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        stringResource(
-                            if (photoPath == null) R.string.item_editor_add_photo
-                            else R.string.item_editor_change_photo
-                        )
+                    Text(stringResource(R.string.item_editor_gallery_photo))
+                }
+                OutlinedButton(
+                    onClick = {
+                        val hasCam = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (hasCam) {
+                            val (uri, _) = photoManager.createCameraCaptureUri()
+                            pendingCameraUri = uri
+                            takePictureLauncher.launch(uri)
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AddAPhoto,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.item_editor_camera_photo))
                 }
                 if (photoPath != null) {
                     IconButton(onClick = { photoPath = null }) {

@@ -3,12 +3,17 @@ package io.github.alissonjr98.mklist.ui.lists
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.alissonjr98.mklist.R
 import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.DomainError
+import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
+import io.github.alissonjr98.mklist.domain.model.Supermarket
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.repository.NearbySupermarketResult
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
+import io.github.alissonjr98.mklist.domain.repository.SupermarketRepository
 import io.github.alissonjr98.mklist.domain.usecase.CreateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
@@ -18,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -47,6 +53,7 @@ sealed interface ListsUiEvent {
 @HiltViewModel
 class ListsViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
+    private val supermarketRepository: SupermarketRepository,
     private val reminderScheduler: ReminderScheduler,
     private val createListUseCase: CreateShoppingListUseCase,
     private val renameListUseCase: RenameShoppingListUseCase,
@@ -56,6 +63,21 @@ class ListsViewModel @Inject constructor(
     private val selectedTab = MutableStateFlow(ListsTab.ACTIVE)
     private val _events = Channel<ListsUiEvent>(Channel.BUFFERED)
     val events: Flow<ListsUiEvent> = _events.receiveAsFlow()
+
+    private val _gpsState = MutableStateFlow<GpsLookupUiState>(GpsLookupUiState.Idle)
+    val gpsState: StateFlow<GpsLookupUiState> = _gpsState.asStateFlow()
+
+    private val _previousListForMarket = MutableStateFlow<ShoppingList?>(null)
+    val previousListForMarket: StateFlow<ShoppingList?> = _previousListForMarket.asStateFlow()
+
+    val recentSupermarkets: StateFlow<List<Supermarket>> =
+        supermarketRepository.observeRecentSupermarkets(limit = 15)
+            .catch { emit(emptyList()) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
 
     val uiState: StateFlow<ListsUiState> = selectedTab
         .flatMapLatest { tab ->
@@ -89,10 +111,72 @@ class ListsViewModel @Inject constructor(
         selectedTab.value = tab
     }
 
-    fun createList(rawName: String) {
+    fun resetCreateSheetState() {
+        _gpsState.value = GpsLookupUiState.Idle
+        _previousListForMarket.value = null
+    }
+
+    fun onSupermarketSelectionChanged(marketName: String) {
+        val clean = marketName.trim()
+        if (clean.length < 2) {
+            _previousListForMarket.value = null
+            return
+        }
         viewModelScope.launch {
-            when (val result = createListUseCase(rawName)) {
-                is AppResult.Success -> _events.send(ListsUiEvent.ListCreated(result.data))
+            _previousListForMarket.value = runCatching {
+                repository.getLatestListForSupermarket(clean)
+            }.getOrNull()
+        }
+    }
+
+    fun searchNearbySupermarkets() {
+        viewModelScope.launch {
+            _gpsState.value = GpsLookupUiState.Loading
+            _gpsState.value = when (val result = supermarketRepository.findNearbySupermarkets()) {
+                is NearbySupermarketResult.Success -> GpsLookupUiState.Found(result.supermarkets)
+                NearbySupermarketResult.PermissionDenied ->
+                    GpsLookupUiState.Error(R.string.lists_gps_permission_denied)
+                NearbySupermarketResult.LocationDisabled ->
+                    GpsLookupUiState.Error(R.string.lists_gps_disabled)
+                NearbySupermarketResult.NoResults ->
+                    GpsLookupUiState.Error(R.string.lists_gps_no_results)
+                NearbySupermarketResult.NetworkError ->
+                    GpsLookupUiState.Error(R.string.lists_gps_network_error)
+            }
+        }
+    }
+
+    fun createList(
+        rawName: String,
+        supermarketName: String? = null,
+        shoppingDateEpochMs: Long? = null,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        address: String = "",
+        copyFromListId: Long? = null
+    ) {
+        viewModelScope.launch {
+            when (
+                val result = createListUseCase(
+                    rawName = rawName,
+                    supermarketName = supermarketName,
+                    shoppingDateEpochMs = shoppingDateEpochMs,
+                    copyFromListId = copyFromListId
+                )
+            ) {
+                is AppResult.Success -> {
+                    if (!supermarketName.isNullOrBlank()) {
+                        runCatching {
+                            supermarketRepository.recordSupermarketUsage(
+                                name = supermarketName,
+                                latitude = latitude,
+                                longitude = longitude,
+                                address = address
+                            )
+                        }
+                    }
+                    _events.send(ListsUiEvent.ListCreated(result.data))
+                }
                 is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
             }
         }

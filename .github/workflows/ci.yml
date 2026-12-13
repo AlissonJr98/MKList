@@ -50,8 +50,8 @@ jobs:
             echo "ERRO CRÍTICO: REQUEST_INSTALL_PACKAGES vazou para o flavor play!"
             exit 1
           fi
-          if grep -Eq '<uses-permission[^>]*android\.permission\.INTERNET' "$PLAY_MANIFEST"; then
-            echo "ERRO CRÍTICO: INTERNET vazou para o flavor play!"
+          if grep -Eq 'updater\.fileprovider' "$PLAY_MANIFEST"; then
+            echo "ERRO CRÍTICO: FileProvider do atualizador vazou para o flavor play!"
             exit 1
           fi
           echo "Isolamento do flavor play validado com sucesso."
