@@ -20,6 +20,8 @@ import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.repository.SupermarketRepository
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
+import io.github.alissonjr98.mklist.domain.repository.WidgetRefresher
+import io.github.alissonjr98.mklist.widget.AndroidWidgetRefresher
 import javax.inject.Singleton
 
 @Module
@@ -73,4 +75,10 @@ abstract class RepositoryModule {
     abstract fun bindBarcodeProductRepository(
         impl: OpenFoodFactsBarcodeRepository
     ): BarcodeProductRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWidgetRefresher(
+        impl: AndroidWidgetRefresher
+    ): WidgetRefresher
 }

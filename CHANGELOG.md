@@ -4,6 +4,19 @@ Todas as mudanças relevantes do **MKlist** serão documentadas neste arquivo.
 
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-13
+### Adicionado
+- **Painel "Meus Gastos & Inflação Pessoal"** na nova aba **Análises** do Histórico: KPIs do mês e acumulado, gráfico de barras dos últimos 6 meses, distribuição por corredor, ranking de supermercados mais baratos e lista dos produtos que mais subiram ou baixaram de preço.
+- **Linha do tempo completa de preços por produto:** toque em qualquer produto nas Análises, nos Frequentes ou no card comparativo do editor para ver todas as datas, mercados e o destaque do menor preço registrado.
+- **Importar lista colada do WhatsApp e Entrada por Voz:** cole mensagens recebidas ou dite os itens pelo microfone nativo do Android (sem permissão extra); o parser separa quantidades, unidades, categorias e fotos automaticamente.
+- **Leitura contínua de código de barras ("Salvar + Bipar"):** passe no corredor bipando vários produtos em sequência sem fechar o fluxo.
+- **Modo "Não apagar a tela"** (`FLAG_KEEP_SCREEN_ON`) para não precisar desbloquear o celular enquanto faz compras.
+- **Desconto / Clube de Vantagens** por lista (valor fixo em R$ ou porcentagem %, com migração segura Room `v3 → v4` preservando todos os dados).
+- **Favoritos ⭐ no Catálogo** (com filtro dedicado e ordenação no topo) + sugestões inteligentes **"Pode estar acabando"** baseadas na sua frequência de compra.
+- **Resumo comemorativo ao concluir 100% da lista** com total, desconto aplicado e economia em relação ao orçamento.
+- **Widget interativo na tela inicial do Android:** visualize os itens pendentes da lista ativa e marque como comprado com 1 toque sem abrir o app.
+- **Feedback tátil suave (Haptics)** ao marcar itens, ajustar quantidades `−`/`+`, favoritar produtos e finalizar a compra.
+
 ## [1.2.1] - 2026-12-13
 ### Corrigido
 - **Leitor de código de barras no build release (R8):** adicionadas regras ProGuard/R8 preservando os construtores de `ComponentRegistrar` (`BarcodeRegistrar`, `CommonComponentRegistrar`, `VisionCommonRegistrar`) e classes JNI do ML Kit / Barhopper que o R8 Full Mode removia no release.

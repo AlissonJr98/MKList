@@ -347,4 +347,75 @@
     <string name="unit_calc_winner_b">Opção B compensa! Economia de %1$s%%</string>
     <string name="unit_calc_tie">Empate técnico — mesmo custo proporcional!</string>
     <string name="unit_calc_breakdown">Opção A: %1$s/%2$s  •  Opção B: %3$s/%4$s</string>
+
+    <!-- Novidades v1.3.0: Leitura continua, Tela acesa, Desconto, WhatsApp/Voz, Analises, Linha do tempo, Favoritos e Widget -->
+    <string name="barcode_save_and_next">Salvar + Bipar</string>
+
+    <string name="keep_screen_on_enable">Manter tela acesa</string>
+    <string name="keep_screen_on_disable">Permitir apagar tela</string>
+
+    <string name="discount_menu_item">Desconto / Cupom</string>
+    <string name="discount_dialog_title">Desconto ou clube de vantagens</string>
+    <string name="discount_dialog_subtitle">Aplique um desconto fixo ou percentual para o total bater com o caixa.</string>
+    <string name="discount_mode_fixed">Valor (%1$s)</string>
+    <string name="discount_mode_percent">Porcentagem (%)</string>
+    <string name="discount_fixed_label">Valor do desconto (%1$s)</string>
+    <string name="discount_percent_label">Porcentagem (%)</string>
+    <string name="discount_preview_label">Desconto: -%1$s • Total final: %2$s</string>
+    <string name="discount_applied_label">Desconto aplicado (toque para editar)</string>
+
+    <string name="smart_import_menu_item">Colar texto / Falar por voz</string>
+    <string name="smart_import_title">Importar por texto ou voz</string>
+    <string name="smart_import_subtitle">Cole uma mensagem do WhatsApp ou dite sua lista de compras para adicionar vários itens de uma vez.</string>
+    <string name="smart_import_paste_button">Colar</string>
+    <string name="smart_import_voice_button">Falar</string>
+    <string name="smart_import_input_label">Itens (texto ou voz)</string>
+    <string name="smart_import_input_placeholder">Ex.: 2 litros de leite, 500g mussarela, pão e esponja</string>
+    <string name="smart_import_preview_header">%1$d itens reconhecidos</string>
+    <string name="smart_import_confirm">Adicionar %1$d itens</string>
+    <string name="smart_import_snackbar">%1$d itens adicionados à lista</string>
+    <string name="voice_import_prompt">Dite os itens da sua lista de compras…</string>
+    <string name="voice_import_unavailable">Reconhecimento de voz não disponível neste aparelho.</string>
+
+    <string name="completed_summary_title">Compra concluída! 🎉</string>
+    <string name="completed_summary_subtitle">Você marcou todos os %2$d itens de "%1$s".</string>
+    <string name="completed_summary_total">Total da compra: %1$s</string>
+    <string name="completed_summary_discount">Desconto aplicado: -%1$s</string>
+    <string name="completed_summary_under_budget">Parabéns! Você ficou %1$s abaixo do orçamento.</string>
+    <string name="completed_summary_over_budget">Você passou %1$s do orçamento definido.</string>
+    <string name="completed_summary_save_history">Finalizar e salvar no histórico</string>
+    <string name="completed_summary_keep_list">Continuar na lista</string>
+
+    <string name="catalog_favorites_filter">Favoritos</string>
+    <string name="catalog_favorites_empty">Toque na estrela de qualquer produto para deixá-lo salvo aqui nos seus favoritos.</string>
+    <string name="catalog_favorite_toggle_cd">Favoritar produto</string>
+    <string name="restock_suggestions_header">Pode estar acabando</string>
+    <string name="restock_chip_label">%1$s (há %2$d d)</string>
+
+    <string name="price_timeline_view_button">Linha do tempo</string>
+    <string name="price_timeline_title">Histórico de preço: %1$s</string>
+    <string name="price_timeline_empty">Ainda não há histórico de preços registrado para este produto.</string>
+    <string name="price_timeline_best_badge">Menor preço registrado</string>
+
+    <string name="history_tab_analytics">Análises</string>
+    <string name="analytics_empty_title">Ainda sem dados para analisar</string>
+    <string name="analytics_empty_subtitle">Conforme você concluir compras e salvar preços, seus gráficos de gastos, mercados mais baratos e inflação pessoal aparecerão aqui.</string>
+    <string name="analytics_kpi_month">Gasto neste mês</string>
+    <string name="analytics_kpi_total">Total no histórico</string>
+    <string name="analytics_monthly_chart_title">Gastos nos últimos 6 meses</string>
+    <string name="analytics_categories_title">Gastos por corredor</string>
+    <string name="analytics_supermarkets_title">Supermercados comparados</string>
+    <string name="analytics_supermarket_records">%1$d preços • média %2$s</string>
+    <string name="analytics_supermarket_wins">%1$d× mais barato</string>
+    <string name="analytics_inflation_up_title">O que mais subiu</string>
+    <string name="analytics_inflation_down_title">O que mais baixou</string>
+    <string name="analytics_tap_for_timeline">Toque em um produto para ver a linha do tempo completa.</string>
+
+    <string name="widget_description">Exibe os itens pendentes da sua lista ativa e permite marcar como comprado direto da tela inicial.</string>
+    <string name="widget_open_app">Abrir</string>
+    <string name="widget_empty_message">Nenhum item pendente! Toque para abrir o MKlist.</string>
+    <string name="widget_no_list_subtitle">Toque para criar sua primeira lista</string>
+    <string name="widget_empty_list_subtitle">Lista vazia — toque para adicionar itens</string>
+    <string name="widget_all_done_subtitle">Tudo comprado! 🎉</string>
+    <string name="widget_pending_subtitle">%1$d de %2$d itens restantes</string>
 </resources>

@@ -20,6 +20,7 @@ interface ShoppingListRepository {
     suspend fun duplicateList(listId: Long, newName: String): Long
     suspend fun setArchived(listId: Long, archived: Boolean)
     suspend fun updateBudget(listId: Long, budgetCents: Long?)
+    suspend fun updateDiscount(listId: Long, discountCents: Long)
     suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?)
     suspend fun deleteList(listId: Long)
 

@@ -18,6 +18,7 @@ import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemUnit
 import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
+import io.github.alissonjr98.mklist.domain.repository.WidgetRefresher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -61,7 +62,8 @@ class RoomShoppingListRepositoryTest {
             purchaseHistoryDao = purchaseHistoryDao,
             priceHistoryDao = priceHistoryDao,
             transactionRunner = immediateTransactionRunner,
-            timeProvider = fakeTimeProvider
+            timeProvider = fakeTimeProvider,
+            widgetRefresher = WidgetRefresher {}
         )
     }
 
@@ -218,6 +220,15 @@ private class FakeShoppingListDao : ShoppingListDao {
             if (it.id == listId) it.copy(budgetCents = budgetCents, updatedAtEpochMs = updatedAt) else it
         }
     }
+
+    override suspend fun updateDiscount(listId: Long, discountCents: Long, updatedAt: Long) {
+        lists.value = lists.value.map {
+            if (it.id == listId) it.copy(discountCents = discountCents, updatedAtEpochMs = updatedAt) else it
+        }
+    }
+
+    override suspend fun getMostRecentActiveList(): ShoppingListEntity? =
+        lists.value.filterNot { it.isArchived }.maxByOrNull { it.updatedAtEpochMs }
 
     override suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?, updatedAt: Long) {
         lists.value = lists.value.map {

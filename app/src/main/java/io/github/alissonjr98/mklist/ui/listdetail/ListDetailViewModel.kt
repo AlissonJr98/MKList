@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alissonjr98.mklist.data.barcode.OpenFoodFactsBarcodeRepository
+import io.github.alissonjr98.mklist.domain.analytics.RestockSuggestion
+import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsUseCase
 import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
 import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.AppResult
@@ -19,6 +21,7 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.parser.ParsedShoppingItem
 import io.github.alissonjr98.mklist.domain.repository.BarcodeLookupResult
 import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
@@ -61,6 +64,11 @@ data class PendingPriceComparisonPopup(
     val comparison: PriceComparison
 )
 
+data class PriceTimelineDialogState(
+    val productName: String,
+    val records: List<PriceHistoryEntry>
+)
+
 data class ListDetailUiState(
     val list: ShoppingList? = null,
     val allItems: List<ShoppingItem> = emptyList(),
@@ -68,6 +76,9 @@ data class ListDetailUiState(
     val checkedItems: List<ShoppingItem> = emptyList(),
     val groupedUnchecked: List<CategorySection> = emptyList(),
     val groupByCategory: Boolean = true,
+    val keepScreenOn: Boolean = false,
+    val favoriteCatalogIds: Set<String> = emptySet(),
+    val restockSuggestions: List<RestockSuggestion> = emptyList(),
     val searchQuery: String = "",
     val totals: ListTotals = ListTotals(),
     val budgetUsesCheckedOnly: Boolean = false,
@@ -83,8 +94,17 @@ data class ListDetailUiState(
     val budgetCents: Long?
         get() = list?.budgetCents
 
+    val discountCents: Long
+        get() = list?.discountCents ?: 0L
+
+    val netEstimatedTotalCents: Long
+        get() = (totals.estimatedTotalCents - discountCents).coerceAtLeast(0L)
+
+    val netCheckedTotalCents: Long
+        get() = (totals.checkedTotalCents - discountCents).coerceAtLeast(0L)
+
     val budgetSpentCents: Long
-        get() = if (budgetUsesCheckedOnly) totals.checkedTotalCents else totals.estimatedTotalCents
+        get() = if (budgetUsesCheckedOnly) netCheckedTotalCents else netEstimatedTotalCents
 
     val budgetRemainingCents: Long?
         get() = budgetCents?.let { it - budgetSpentCents }
@@ -107,6 +127,8 @@ sealed interface ListDetailUiEvent {
     data class BudgetNearLimit(val percentUsed: Int, val remainingCents: Long) : ListDetailUiEvent
     data class BudgetExceeded(val exceededByCents: Long) : ListDetailUiEvent
     data class QuickItemAdded(val itemName: String) : ListDetailUiEvent
+    data class BatchItemsImported(val count: Int) : ListDetailUiEvent
+    data object ShoppingListCompleted : ListDetailUiEvent
     data class ShowError(val error: DomainError) : ListDetailUiEvent
 }
 
@@ -122,7 +144,8 @@ class ListDetailViewModel @Inject constructor(
     private val saveShoppingItemUseCase: SaveShoppingItemUseCase,
     private val renameShoppingListUseCase: RenameShoppingListUseCase,
     private val calculateListTotalsUseCase: CalculateListTotalsUseCase,
-    private val formatShareListTextUseCase: FormatShareListTextUseCase
+    private val formatShareListTextUseCase: FormatShareListTextUseCase,
+    private val spendingAnalyticsUseCase: SpendingAnalyticsUseCase
 ) : ViewModel() {
 
     val listId: Long = savedStateHandle.get<Long>(ARG_LIST_ID) ?: 0L
@@ -135,6 +158,8 @@ class ListDetailViewModel @Inject constructor(
     val isLookingUpBarcode: StateFlow<Boolean> = _isLookingUpBarcode.asStateFlow()
     private val _scannedProductPrompt = MutableStateFlow<ScannedProductPrompt?>(null)
     val scannedProductPrompt: StateFlow<ScannedProductPrompt?> = _scannedProductPrompt.asStateFlow()
+    private val _priceTimelineState = MutableStateFlow<PriceTimelineDialogState?>(null)
+    val priceTimelineState: StateFlow<PriceTimelineDialogState?> = _priceTimelineState.asStateFlow()
     private val _events = Channel<ListDetailUiEvent>(Channel.BUFFERED)
     val events: Flow<ListDetailUiEvent> = _events.receiveAsFlow()
 
@@ -163,9 +188,30 @@ class ListDetailViewModel @Inject constructor(
         shoppingListRepository.observeListById(listId),
         shoppingListRepository.observeItemsForList(listId),
         userPreferencesRepository.preferences,
-        historyRepository.observeLatestPricesByNormalizedName().onStart { emit(emptyMap()) }
-    ) { list, items, prefs, latestPrices ->
-        CoreListData(list, items, prefs.groupByCategory, latestPrices)
+        historyRepository.observeAllPriceHistory().onStart { emit(emptyList()) },
+        historyRepository.observeFrequentItems(limit = 40).onStart { emit(emptyList()) }
+    ) { list, items, prefs, allPrices, frequentItems ->
+        val latestMap = LinkedHashMap<String, PriceHistoryEntry>()
+        for (p in allPrices) {
+            if (!latestMap.containsKey(p.normalizedName)) {
+                latestMap[p.normalizedName] = p
+            }
+        }
+        val existingNorm = items.map { TextNormalizer.normalizeItemName(it.name) }.toSet()
+        val restock = spendingAnalyticsUseCase.computeRestockSuggestions(
+            frequentItems = frequentItems,
+            priceHistory = allPrices,
+            existingNormalizedNames = existingNorm
+        )
+        CoreListData(
+            list = list,
+            allItems = items,
+            groupByCategory = prefs.groupByCategory,
+            keepScreenOn = prefs.keepScreenOn,
+            favoriteCatalogIds = prefs.favoriteCatalogIds,
+            restockSuggestions = restock,
+            latestPrices = latestMap
+        )
     }
 
     private val interactiveInputsFlow = combine(
@@ -218,6 +264,9 @@ class ListDetailViewModel @Inject constructor(
             checkedItems = checked,
             groupedUnchecked = calculateListTotalsUseCase.groupByCategory(unchecked),
             groupByCategory = core.groupByCategory,
+            keepScreenOn = core.keepScreenOn,
+            favoriteCatalogIds = core.favoriteCatalogIds,
+            restockSuggestions = core.restockSuggestions,
             searchQuery = inputs.searchQuery,
             totals = totals,
             budgetUsesCheckedOnly = inputs.budgetUsesCheckedOnly,
@@ -257,6 +306,91 @@ class ListDetailViewModel @Inject constructor(
         val current = uiState.value.groupByCategory
         viewModelScope.launch {
             userPreferencesRepository.setGroupByCategory(!current)
+        }
+    }
+
+    fun toggleKeepScreenOn() {
+        val current = uiState.value.keepScreenOn
+        viewModelScope.launch {
+            userPreferencesRepository.setKeepScreenOn(!current)
+        }
+    }
+
+    fun toggleFavoriteCatalogId(productId: String) {
+        viewModelScope.launch {
+            userPreferencesRepository.toggleFavoriteCatalogId(productId)
+        }
+    }
+
+    fun updateDiscount(discountCents: Long) {
+        viewModelScope.launch {
+            when (val result = runDomainAction {
+                shoppingListRepository.updateDiscount(listId, discountCents.coerceAtLeast(0L))
+            }) {
+                is AppResult.Success -> Unit
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
+            }
+        }
+    }
+
+    fun openPriceTimeline(productName: String) {
+        if (productName.isBlank()) return
+        viewModelScope.launch {
+            val records = runCatching { historyRepository.getPriceHistoryForItem(productName) }
+                .getOrDefault(emptyList())
+            _priceTimelineState.value = PriceTimelineDialogState(
+                productName = productName,
+                records = records
+            )
+        }
+    }
+
+    fun dismissPriceTimeline() {
+        _priceTimelineState.value = null
+    }
+
+    fun quickAddFromRestock(entry: ItemHistoryEntry) {
+        viewModelScope.launch {
+            val res = saveShoppingItemUseCase(
+                listId = listId,
+                rawName = entry.displayName,
+                quantity = 1.0,
+                unit = entry.lastUnit,
+                category = entry.lastCategory,
+                estimatedPriceCents = entry.lastPriceCents,
+                rawNote = "",
+                photoPath = entry.photoPath
+            )
+            when (res) {
+                is AppResult.Success -> {
+                    _events.send(ListDetailUiEvent.QuickItemAdded(entry.displayName))
+                    evaluateBudgetAlert(extraDeltaCents = entry.lastPriceCents ?: 0L)
+                }
+                is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(res.error))
+            }
+        }
+    }
+
+    fun importParsedItems(items: List<ParsedShoppingItem>) {
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            var addedCount = 0
+            for (parsed in items) {
+                val res = saveShoppingItemUseCase(
+                    listId = listId,
+                    rawName = parsed.name,
+                    quantity = parsed.quantity,
+                    unit = parsed.unit,
+                    category = parsed.category,
+                    estimatedPriceCents = null,
+                    rawNote = "",
+                    photoPath = null
+                )
+                if (res is AppResult.Success) addedCount++
+            }
+            if (addedCount > 0) {
+                _events.send(ListDetailUiEvent.BatchItemsImported(addedCount))
+            }
         }
     }
 
@@ -415,10 +549,15 @@ class ListDetailViewModel @Inject constructor(
 
     fun toggleItemChecked(item: ShoppingItem) {
         val newChecked = !item.isChecked
+        val remainingBefore = uiState.value.allItems.count { !it.isChecked }
+        val totalCount = uiState.value.allItems.size
         viewModelScope.launch {
             when (val result = runDomainAction { shoppingListRepository.setItemChecked(item.id, newChecked) }) {
                 is AppResult.Success -> {
                     _events.send(ListDetailUiEvent.ItemCheckedChanged(item, newChecked))
+                    if (newChecked && remainingBefore == 1 && totalCount >= 2) {
+                        _events.send(ListDetailUiEvent.ShoppingListCompleted)
+                    }
                     if (uiState.value.budgetUsesCheckedOnly) {
                         val sub = item.subtotalCents() ?: 0L
                         evaluateBudgetAlert(extraDeltaCents = if (newChecked) sub else -sub)
@@ -738,6 +877,9 @@ class ListDetailViewModel @Inject constructor(
         val list: ShoppingList?,
         val allItems: List<ShoppingItem>,
         val groupByCategory: Boolean,
+        val keepScreenOn: Boolean,
+        val favoriteCatalogIds: Set<String>,
+        val restockSuggestions: List<RestockSuggestion>,
         val latestPrices: Map<String, PriceHistoryEntry>
     )
 

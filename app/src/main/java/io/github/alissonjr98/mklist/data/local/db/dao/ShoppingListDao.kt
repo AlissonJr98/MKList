@@ -57,6 +57,12 @@ interface ShoppingListDao {
     @Query("UPDATE shopping_lists SET budget_cents = :budgetCents, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
     suspend fun updateBudget(listId: Long, budgetCents: Long?, updatedAt: Long)
 
+    @Query("UPDATE shopping_lists SET discount_cents = :discountCents, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
+    suspend fun updateDiscount(listId: Long, discountCents: Long, updatedAt: Long)
+
+    @Query("SELECT * FROM shopping_lists WHERE is_archived = 0 ORDER BY updated_at_epoch_ms DESC, id DESC LIMIT 1")
+    suspend fun getMostRecentActiveList(): ShoppingListEntity?
+
     @Query("UPDATE shopping_lists SET reminder_at_epoch_ms = :reminderAtEpochMs, updated_at_epoch_ms = :updatedAt WHERE id = :listId")
     suspend fun updateReminder(listId: Long, reminderAtEpochMs: Long?, updatedAt: Long)
 

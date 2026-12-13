@@ -109,7 +109,8 @@ fun ScannedProductDialog(
         category: ItemCategory,
         priceCents: Long?,
         photoPath: String?,
-        markAsChecked: Boolean
+        markAsChecked: Boolean,
+        scanNext: Boolean
     ) -> Unit
 ) {
     val resources = LocalResources.current
@@ -389,39 +390,45 @@ fun ScannedProductDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    val validName = when (val v = InputValidators.validateItemName(name)) {
-                        is AppResult.Error -> {
-                            nameError = v.error.toLocalizedMessage(resources)
-                            return@Button
-                        }
-                        is AppResult.Success -> v.data
+            fun validateAndSubmit(scanNext: Boolean) {
+                val validName = when (val v = InputValidators.validateItemName(name)) {
+                    is AppResult.Error -> {
+                        nameError = v.error.toLocalizedMessage(resources)
+                        return
                     }
-                    val validPrice = when (val p = InputValidators.parsePriceToCents(priceText)) {
-                        is AppResult.Error -> {
-                            priceError = p.error.toLocalizedMessage(resources)
-                            return@Button
-                        }
-                        is AppResult.Success -> p.data
-                    }
-                    val parsedQty = InputValidators.parseQuantity(quantityText) ?: 1.0
-                    val validQty = when (val q = InputValidators.validateQuantity(parsedQty)) {
-                        is AppResult.Error -> 1.0
-                        is AppResult.Success -> q.data
-                    }
-                    onConfirm(
-                        validName,
-                        validQty,
-                        unit,
-                        category,
-                        validPrice,
-                        prompt.photoPath,
-                        markAsChecked
-                    )
+                    is AppResult.Success -> v.data
                 }
-            ) {
-                Text(stringResource(R.string.action_add))
+                val validPrice = when (val p = InputValidators.parsePriceToCents(priceText)) {
+                    is AppResult.Error -> {
+                        priceError = p.error.toLocalizedMessage(resources)
+                        return
+                    }
+                    is AppResult.Success -> p.data
+                }
+                val parsedQty = InputValidators.parseQuantity(quantityText) ?: 1.0
+                val validQty = when (val q = InputValidators.validateQuantity(parsedQty)) {
+                    is AppResult.Error -> 1.0
+                    is AppResult.Success -> q.data
+                }
+                onConfirm(
+                    validName,
+                    validQty,
+                    unit,
+                    category,
+                    validPrice,
+                    prompt.photoPath,
+                    markAsChecked,
+                    scanNext
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(onClick = { validateAndSubmit(scanNext = true) }) {
+                    Text(stringResource(R.string.barcode_save_and_next))
+                }
+                Button(onClick = { validateAndSubmit(scanNext = false) }) {
+                    Text(stringResource(R.string.action_add))
+                }
             }
         },
         dismissButton = {

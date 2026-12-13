@@ -50,6 +50,17 @@ class RoomHistoryRepository @Inject constructor(
             records.map { it.toDomain() }
         }
 
+    override fun observeAllPriceHistory(): Flow<List<PriceHistoryEntry>> =
+        priceHistoryDao.observeAll().map { entities ->
+            entities.map { it.toDomain() }
+        }
+
+    override suspend fun getPriceHistoryForItem(rawItemName: String): List<PriceHistoryEntry> {
+        val normalized = TextNormalizer.normalizeItemName(rawItemName)
+        if (normalized.isEmpty()) return emptyList()
+        return priceHistoryDao.getByNormalizedName(normalized).map { it.toDomain() }
+    }
+
     override fun observeLatestPricesByNormalizedName(): Flow<Map<String, PriceHistoryEntry>> =
         priceHistoryDao.observeAll().map { entities ->
             val result = LinkedHashMap<String, PriceHistoryEntry>()

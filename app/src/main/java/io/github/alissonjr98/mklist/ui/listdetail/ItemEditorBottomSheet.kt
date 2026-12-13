@@ -88,6 +88,7 @@ fun ItemEditorBottomSheet(
     suggestions: List<ItemHistoryEntry>,
     catalogSuggestions: List<CatalogProduct> = emptyList(),
     priceComparison: PriceComparison? = null,
+    onViewPriceTimeline: ((String) -> Unit)? = null,
     onNameQueryChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onSave: (
@@ -417,7 +418,8 @@ fun ItemEditorBottomSheet(
                         onUseLastPrice = {
                             priceText = Formatters.formatPriceForInput(comparison.lastPriceCents)
                             priceError = null
-                        }
+                        },
+                        onViewTimeline = onViewPriceTimeline?.let { cb -> { cb(comparison.displayName) } }
                     )
                 }
             }

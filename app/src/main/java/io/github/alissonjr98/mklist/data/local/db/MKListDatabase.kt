@@ -30,7 +30,7 @@ import io.github.alissonjr98.mklist.data.local.db.entity.SupermarketEntity
         SupermarketEntity::class,
         BarcodeProductEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(MKListTypeConverters::class)

@@ -21,6 +21,7 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
 import io.github.alissonjr98.mklist.domain.repository.TimeProvider
+import io.github.alissonjr98.mklist.domain.repository.WidgetRefresher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -34,7 +35,8 @@ class RoomShoppingListRepository @Inject constructor(
     private val purchaseHistoryDao: PurchaseHistoryDao,
     private val priceHistoryDao: PriceHistoryDao,
     private val transactionRunner: TransactionRunner,
-    private val timeProvider: TimeProvider
+    private val timeProvider: TimeProvider,
+    private val widgetRefresher: WidgetRefresher
 ) : ShoppingListRepository {
 
     override fun observeListsWithSummary(archived: Boolean): Flow<List<ShoppingListSummary>> =
@@ -88,7 +90,7 @@ class RoomShoppingListRepository @Inject constructor(
             }
         }
         newListId
-    }
+    }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun renameList(listId: Long, newName: String) {
         listDao.rename(
@@ -143,6 +145,14 @@ class RoomShoppingListRepository @Inject constructor(
         listDao.updateBudget(
             listId = listId,
             budgetCents = budgetCents,
+            updatedAt = timeProvider.nowEpochMs()
+        )
+    }
+
+    override suspend fun updateDiscount(listId: Long, discountCents: Long) {
+        listDao.updateDiscount(
+            listId = listId,
+            discountCents = discountCents.coerceAtLeast(0L),
             updatedAt = timeProvider.nowEpochMs()
         )
     }
@@ -216,7 +226,7 @@ class RoomShoppingListRepository @Inject constructor(
         }
         listDao.touchUpdatedAt(item.listId, now)
         savedId
-    }
+    }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun setItemChecked(itemId: Long, checked: Boolean) =
         transactionRunner.runInTransaction {
@@ -224,7 +234,7 @@ class RoomShoppingListRepository @Inject constructor(
             val item = itemDao.getById(itemId) ?: return@runInTransaction
             itemDao.setChecked(itemId = itemId, checked = checked, updatedAt = now)
             listDao.touchUpdatedAt(item.listId, now)
-        }
+        }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun updateItemQuantity(itemId: Long, quantity: Double) =
         transactionRunner.runInTransaction {
@@ -232,13 +242,13 @@ class RoomShoppingListRepository @Inject constructor(
             val item = itemDao.getById(itemId) ?: return@runInTransaction
             itemDao.updateQuantity(itemId = itemId, quantity = quantity, updatedAt = now)
             listDao.touchUpdatedAt(item.listId, now)
-        }
+        }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun deleteItem(itemId: Long) = transactionRunner.runInTransaction {
         val item = itemDao.getById(itemId) ?: return@runInTransaction
         itemDao.deleteById(itemId)
         listDao.touchUpdatedAt(item.listId, timeProvider.nowEpochMs())
-    }
+    }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun restoreItem(item: ShoppingItem): Long = transactionRunner.runInTransaction {
         val now = timeProvider.nowEpochMs()
@@ -299,7 +309,7 @@ class RoomShoppingListRepository @Inject constructor(
             val deletedCount = itemDao.deleteCheckedByListId(listId)
             listDao.touchUpdatedAt(listId, now)
             deletedCount
-        }
+        }.also { widgetRefresher.refreshWidgets() }
 
     override suspend fun getAllListsWithItems(): List<Pair<ShoppingList, List<ShoppingItem>>> =
         listDao.getAllListsWithItems().map { entry ->

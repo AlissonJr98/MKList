@@ -185,7 +185,10 @@ object ProductCatalog {
             tokens.any { token -> token == norm || norm.startsWith(token) || token.startsWith(norm) }
         }?.first
             ?: indexed.firstOrNull { (_, tokens) ->
-                tokens.any { token -> token.length >= 4 && norm.contains(token) }
+                tokens.any { token ->
+                    (token.length >= 4 && norm.contains(token)) ||
+                        (norm.length >= 4 && token.contains(norm))
+                }
             }?.first
     }
 }

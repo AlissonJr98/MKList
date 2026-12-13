@@ -1,5 +1,6 @@
 package io.github.alissonjr98.mklist.ui.history
 
+import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsUseCase
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.ItemUnit
@@ -37,7 +38,8 @@ class HistoryViewModelTest {
             historyRepository = historyRepo,
             shoppingListRepository = listRepo,
             saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),
-            recreateListFromPurchaseUseCase = RecreateListFromPurchaseUseCase(listRepo)
+            recreateListFromPurchaseUseCase = RecreateListFromPurchaseUseCase(listRepo),
+            spendingAnalyticsUseCase = SpendingAnalyticsUseCase()
         )
     }
 

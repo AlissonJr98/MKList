@@ -1,6 +1,7 @@
 package io.github.alissonjr98.mklist.ui.listdetail
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsUseCase
 import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
@@ -63,7 +64,8 @@ class ListDetailViewModelTest {
             saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),
             renameShoppingListUseCase = RenameShoppingListUseCase(listRepo),
             calculateListTotalsUseCase = calc,
-            formatShareListTextUseCase = FormatShareListTextUseCase(calc)
+            formatShareListTextUseCase = FormatShareListTextUseCase(calc),
+            spendingAnalyticsUseCase = SpendingAnalyticsUseCase()
         )
     }
 

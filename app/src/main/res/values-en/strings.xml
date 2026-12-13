@@ -347,4 +347,75 @@
     <string name="unit_calc_winner_b">Option B wins! Saves %1$s%%</string>
     <string name="unit_calc_tie">Tie — exact same unit cost!</string>
     <string name="unit_calc_breakdown">Option A: %1$s/%2$s  •  Option B: %3$s/%4$s</string>
+
+    <!-- v1.3.0 features: Continuous scan, Keep screen on, Discount, WhatsApp/Voice, Analytics, Timeline, Favorites & Widget -->
+    <string name="barcode_save_and_next">Save &amp; Scan</string>
+
+    <string name="keep_screen_on_enable">Keep screen on</string>
+    <string name="keep_screen_on_disable">Allow screen sleep</string>
+
+    <string name="discount_menu_item">Discount / Coupon</string>
+    <string name="discount_dialog_title">Discount or store coupon</string>
+    <string name="discount_dialog_subtitle">Apply a fixed or percentage discount so your total matches checkout.</string>
+    <string name="discount_mode_fixed">Amount (%1$s)</string>
+    <string name="discount_mode_percent">Percent (%)</string>
+    <string name="discount_fixed_label">Discount amount (%1$s)</string>
+    <string name="discount_percent_label">Percentage (%)</string>
+    <string name="discount_preview_label">Discount: -%1$s • Final total: %2$s</string>
+    <string name="discount_applied_label">Discount applied (tap to edit)</string>
+
+    <string name="smart_import_menu_item">Paste text / Voice input</string>
+    <string name="smart_import_title">Import from text or voice</string>
+    <string name="smart_import_subtitle">Paste a WhatsApp message or dictate your shopping list to add multiple items at once.</string>
+    <string name="smart_import_paste_button">Paste</string>
+    <string name="smart_import_voice_button">Speak</string>
+    <string name="smart_import_input_label">Items (text or voice)</string>
+    <string name="smart_import_input_placeholder">E.g.: 2 liters of milk, 500g cheese, bread and sponge</string>
+    <string name="smart_import_preview_header">%1$d items detected</string>
+    <string name="smart_import_confirm">Add %1$d items</string>
+    <string name="smart_import_snackbar">%1$d items added to list</string>
+    <string name="voice_import_prompt">Say your shopping list items…</string>
+    <string name="voice_import_unavailable">Voice recognition is not available on this device.</string>
+
+    <string name="completed_summary_title">Shopping complete! 🎉</string>
+    <string name="completed_summary_subtitle">You checked off all %2$d items in "%1$s".</string>
+    <string name="completed_summary_total">Trip total: %1$s</string>
+    <string name="completed_summary_discount">Discount applied: -%1$s</string>
+    <string name="completed_summary_under_budget">Great job! You stayed %1$s under budget.</string>
+    <string name="completed_summary_over_budget">You went %1$s over your budget.</string>
+    <string name="completed_summary_save_history">Finish &amp; save to history</string>
+    <string name="completed_summary_keep_list">Stay on list</string>
+
+    <string name="catalog_favorites_filter">Favorites</string>
+    <string name="catalog_favorites_empty">Tap the star on any catalog product to pin it here in your favorites.</string>
+    <string name="catalog_favorite_toggle_cd">Favorite product</string>
+    <string name="restock_suggestions_header">Might be running low</string>
+    <string name="restock_chip_label">%1$s (%2$d d ago)</string>
+
+    <string name="price_timeline_view_button">Timeline</string>
+    <string name="price_timeline_title">Price history: %1$s</string>
+    <string name="price_timeline_empty">No price history recorded for this product yet.</string>
+    <string name="price_timeline_best_badge">Lowest recorded price</string>
+
+    <string name="history_tab_analytics">Analytics</string>
+    <string name="analytics_empty_title">No analytics data yet</string>
+    <string name="analytics_empty_subtitle">As you finish shopping trips and record prices, your spending charts, cheapest stores, and personal inflation will appear here.</string>
+    <string name="analytics_kpi_month">Spent this month</string>
+    <string name="analytics_kpi_total">All-time history</string>
+    <string name="analytics_monthly_chart_title">Spending over last 6 months</string>
+    <string name="analytics_categories_title">Spending by aisle</string>
+    <string name="analytics_supermarkets_title">Supermarkets compared</string>
+    <string name="analytics_supermarket_records">%1$d prices • avg %2$s</string>
+    <string name="analytics_supermarket_wins">%1$d× cheapest</string>
+    <string name="analytics_inflation_up_title">Biggest price increases</string>
+    <string name="analytics_inflation_down_title">Biggest price drops</string>
+    <string name="analytics_tap_for_timeline">Tap any product to see its full price timeline.</string>
+
+    <string name="widget_description">Displays pending items from your active list and lets you check them off right from your home screen.</string>
+    <string name="widget_open_app">Open</string>
+    <string name="widget_empty_message">No pending items! Tap to open MKlist.</string>
+    <string name="widget_no_list_subtitle">Tap to create your first list</string>
+    <string name="widget_empty_list_subtitle">Empty list — tap to add items</string>
+    <string name="widget_all_done_subtitle">All done! 🎉</string>
+    <string name="widget_pending_subtitle">%1$d of %2$d items remaining</string>
 </resources>
