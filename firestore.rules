@@ -1,0 +1,331 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — MKlist (Cloud Sync + Couple Mode)
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - displayName: string (required, <= 80 chars)
+//   - email: string (required, <= 160 chars)
+//   - updatedAtEpochMs: int (required, >= 0)
+//
+// Collection: shopping_lists
+// Document ID: {cloudId}
+// Fields:
+//   - ownerUid: string (required, immutable, 1..128 chars)
+//   - memberUids: list<string> (required, size 1..5)
+//   - memberNames: map<string, string> (required, size <= 5)
+//   - name: string (required, 1..80 chars)
+//   - supermarketName: string | null (required key, <= 80 chars if string)
+//   - shoppingDateEpochMs: int | null (required key, >= 0 if int)
+//   - budgetCents: int | null (required key, >= 0 if int)
+//   - discountCents: int (required, >= 0)
+//   - isArchived: bool (required)
+//   - inviteCode: string | null (required key, 6 chars if string)
+//   - updatedAtEpochMs: int (required, >= 0)
+//   - updatedByUid: string (required, 1..128 chars)
+//   - updatedByName: string (required, <= 80 chars)
+//
+// Subcollection: shopping_lists/{cloudId}/items
+// Document ID: {itemId}
+// Fields:
+//   - name: string (required, 1..120 chars)
+//   - quantity: number (required, > 0)
+//   - unit: string (required, <= 30 chars)
+//   - category: string (required, <= 60 chars)
+//   - estimatedPriceCents: int | null (required key, >= 0 if int)
+//   - note: string (required, <= 300 chars)
+//   - isChecked: bool (required)
+//   - sortOrder: int (required)
+//   - addedByUid: string (required, immutable, 1..128 chars)
+//   - addedByName: string (required, immutable, <= 80 chars)
+//   - updatedByUid: string (required, 1..128 chars)
+//   - updatedByName: string (required, <= 80 chars)
+//   - checkedByName: string | null (required key, <= 80 chars if string)
+//   - createdAtEpochMs: int (required, immutable, >= 0)
+//   - updatedAtEpochMs: int (required, >= 0)
+//
+// Collection: list_invites
+// Document ID: {inviteCode} (6-character invite code)
+// Fields:
+//   - listId: string (required, 1..128 chars)
+//   - ownerUid: string (required, 1..128 chars)
+//   - listName: string (required, 1..80 chars)
+//   - createdAtEpochMs: int (required, >= 0)
+//   - expiresAtEpochMs: int (required, > createdAtEpochMs)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNullableString(val, minLen, maxLen) {
+      return val == null || isValidString(val, minLen, maxLen);
+    }
+
+    function isNonNegativeInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isNullableNonNegativeInt(val) {
+      return val == null || isNonNegativeInt(val);
+    }
+
+    function isListMember(cloudId) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/shopping_lists/$(cloudId)) &&
+             request.auth.uid in get(/databases/$(database)/documents/shopping_lists/$(cloudId)).data.memberUids;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowed = ['displayName', 'email', 'updatedAtEpochMs'];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(allowed) &&
+             isValidString(data.displayName, 0, 80) &&
+             isValidString(data.email, 0, 160) &&
+             isNonNegativeInt(data.updatedAtEpochMs);
+    }
+
+    function isValidShoppingList(data) {
+      let allowed = [
+        'ownerUid',
+        'memberUids',
+        'memberNames',
+        'name',
+        'supermarketName',
+        'shoppingDateEpochMs',
+        'budgetCents',
+        'discountCents',
+        'isArchived',
+        'inviteCode',
+        'updatedAtEpochMs',
+        'updatedByUid',
+        'updatedByName'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(allowed) &&
+             isValidString(data.ownerUid, 1, 128) &&
+             data.memberUids is list &&
+             data.memberUids.size() >= 1 &&
+             data.memberUids.size() <= 5 &&
+             data.memberNames is map &&
+             data.memberNames.size() <= 5 &&
+             isValidString(data.name, 1, 80) &&
+             isNullableString(data.supermarketName, 0, 80) &&
+             isNullableNonNegativeInt(data.shoppingDateEpochMs) &&
+             isNullableNonNegativeInt(data.budgetCents) &&
+             isNonNegativeInt(data.discountCents) &&
+             data.isArchived is bool &&
+             isNullableString(data.inviteCode, 6, 6) &&
+             isNonNegativeInt(data.updatedAtEpochMs) &&
+             isValidString(data.updatedByUid, 1, 128) &&
+             isValidString(data.updatedByName, 0, 80);
+    }
+
+    function isValidShoppingItem(data) {
+      let allowed = [
+        'name',
+        'quantity',
+        'unit',
+        'category',
+        'estimatedPriceCents',
+        'note',
+        'isChecked',
+        'sortOrder',
+        'addedByUid',
+        'addedByName',
+        'updatedByUid',
+        'updatedByName',
+        'checkedByName',
+        'createdAtEpochMs',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(allowed) &&
+             isValidString(data.name, 1, 120) &&
+             (data.quantity is int || data.quantity is float) &&
+             data.quantity > 0 &&
+             isValidString(data.unit, 0, 30) &&
+             isValidString(data.category, 0, 60) &&
+             isNullableNonNegativeInt(data.estimatedPriceCents) &&
+             isValidString(data.note, 0, 300) &&
+             data.isChecked is bool &&
+             data.sortOrder is int &&
+             isValidString(data.addedByUid, 1, 128) &&
+             isValidString(data.addedByName, 0, 80) &&
+             isValidString(data.updatedByUid, 1, 128) &&
+             isValidString(data.updatedByName, 0, 80) &&
+             isNullableString(data.checkedByName, 0, 80) &&
+             isNonNegativeInt(data.createdAtEpochMs) &&
+             isNonNegativeInt(data.updatedAtEpochMs);
+    }
+
+    function isValidListInvite(data) {
+      let allowed = [
+        'listId',
+        'ownerUid',
+        'listName',
+        'createdAtEpochMs',
+        'expiresAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(allowed) &&
+             isValidString(data.listId, 1, 128) &&
+             isValidString(data.ownerUid, 1, 128) &&
+             isValidString(data.listName, 1, 80) &&
+             isNonNegativeInt(data.createdAtEpochMs) &&
+             isNonNegativeInt(data.expiresAtEpochMs) &&
+             data.expiresAtEpochMs > data.createdAtEpochMs;
+    }
+
+    // ===============================================================
+    // Shopping List Update Helpers
+    // ===============================================================
+
+    // Case A: Existing member updating the list
+    function isExistingMemberListUpdate() {
+      let isMember = request.auth.uid in resource.data.memberUids;
+      let isListOwner = request.auth.uid == resource.data.ownerUid;
+      let ownerStaysInList = resource.data.ownerUid in request.resource.data.memberUids;
+      let inviteUnchanged = request.resource.data.inviteCode == resource.data.inviteCode;
+      let membersUnchanged = request.resource.data.memberUids == resource.data.memberUids;
+      let memberLeavingSelfOnly =
+        !(request.auth.uid in request.resource.data.memberUids) &&
+        resource.data.memberUids.hasAll(request.resource.data.memberUids) &&
+        request.resource.data.memberUids.size() == resource.data.memberUids.size() - 1;
+
+      return isMember &&
+             (
+               (isListOwner && ownerStaysInList) ||
+               (!isListOwner && inviteUnchanged && (membersUnchanged || memberLeavingSelfOnly))
+             );
+    }
+
+    // Case B: Non-member joining via Couple Invite Code
+    function isJoinViaInviteUpdate(cloudId) {
+      let joinAllowedFields = [
+        'memberUids',
+        'memberNames',
+        'updatedAtEpochMs',
+        'updatedByUid',
+        'updatedByName'
+      ];
+      let hasInvite = resource.data.inviteCode is string &&
+                      resource.data.inviteCode.size() == 6 &&
+                      exists(/databases/$(database)/documents/list_invites/$(resource.data.inviteCode)) &&
+                      get(/databases/$(database)/documents/list_invites/$(resource.data.inviteCode)).data.listId == cloudId;
+
+      return !(request.auth.uid in resource.data.memberUids) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(joinAllowedFields) &&
+             hasInvite &&
+             resource.data.memberUids.size() < 5 &&
+             request.auth.uid in request.resource.data.memberUids &&
+             request.resource.data.memberUids.hasAll(resource.data.memberUids) &&
+             request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    match /shopping_lists/{cloudId} {
+      allow read: if isAuthenticated() &&
+                     request.auth.uid in resource.data.memberUids;
+
+      allow create: if isAuthenticated() &&
+                       isValidShoppingList(request.resource.data) &&
+                       request.resource.data.ownerUid == request.auth.uid &&
+                       request.resource.data.memberUids.size() == 1 &&
+                       request.auth.uid in request.resource.data.memberUids &&
+                       request.resource.data.updatedByUid == request.auth.uid;
+
+      allow update: if isAuthenticated() &&
+                       isValidShoppingList(request.resource.data) &&
+                       request.resource.data.ownerUid == resource.data.ownerUid &&
+                       request.resource.data.updatedByUid == request.auth.uid &&
+                       (isExistingMemberListUpdate() || isJoinViaInviteUpdate(cloudId));
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.ownerUid == request.auth.uid;
+
+      match /items/{itemId} {
+        allow read: if isListMember(cloudId);
+
+        allow create: if isListMember(cloudId) &&
+                         isValidShoppingItem(request.resource.data) &&
+                         request.resource.data.addedByUid == request.auth.uid &&
+                         request.resource.data.updatedByUid == request.auth.uid;
+
+        allow update: if isListMember(cloudId) &&
+                         isValidShoppingItem(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['addedByUid', 'addedByName', 'createdAtEpochMs']) &&
+                         request.resource.data.updatedByUid == request.auth.uid;
+
+        allow delete: if isListMember(cloudId);
+      }
+    }
+
+    match /list_invites/{inviteCode} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+
+      allow create: if isAuthenticated() &&
+                       inviteCode.size() == 6 &&
+                       isValidListInvite(request.resource.data) &&
+                       request.resource.data.ownerUid == request.auth.uid &&
+                       exists(/databases/$(database)/documents/shopping_lists/$(request.resource.data.listId)) &&
+                       get(/databases/$(database)/documents/shopping_lists/$(request.resource.data.listId)).data.ownerUid == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

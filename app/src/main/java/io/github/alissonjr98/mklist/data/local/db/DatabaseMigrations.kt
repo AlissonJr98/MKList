@@ -109,5 +109,26 @@ object DatabaseMigrations {
         }
     }
 
-    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /**
+     * Migracao v4 -> v5 (v1.4.0):
+     * - Adiciona metadados de sincronizacao em nuvem e Modo Casal em `shopping_lists` e `shopping_items`.
+     */
+    val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN cloud_id TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN invite_code TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN is_shared INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE shopping_lists ADD COLUMN members_summary TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE shopping_items ADD COLUMN cloud_item_id TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE shopping_items ADD COLUMN added_by_name TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE shopping_items ADD COLUMN checked_by_name TEXT DEFAULT NULL")
+        }
+    }
+
+    val ALL_MIGRATIONS: Array<Migration> = arrayOf(
+        MIGRATION_1_2,
+        MIGRATION_2_3,
+        MIGRATION_3_4,
+        MIGRATION_4_5
+    )
 }

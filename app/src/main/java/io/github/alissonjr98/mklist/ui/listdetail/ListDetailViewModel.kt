@@ -10,6 +10,8 @@ import io.github.alissonjr98.mklist.domain.analytics.SpendingAnalyticsUseCase
 import io.github.alissonjr98.mklist.domain.catalog.CatalogProduct
 import io.github.alissonjr98.mklist.domain.catalog.ProductCatalog
 import io.github.alissonjr98.mklist.domain.model.AppResult
+import io.github.alissonjr98.mklist.domain.model.AuthActionResult
+import io.github.alissonjr98.mklist.domain.model.AuthUser
 import io.github.alissonjr98.mklist.domain.model.BarcodeProduct
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ItemCategory
@@ -22,8 +24,11 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
 import io.github.alissonjr98.mklist.domain.parser.ParsedShoppingItem
+import io.github.alissonjr98.mklist.domain.repository.AuthRepository
 import io.github.alissonjr98.mklist.domain.repository.BarcodeLookupResult
 import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
+import io.github.alissonjr98.mklist.domain.repository.CloudSyncRepository
+import io.github.alissonjr98.mklist.domain.repository.CoupleInviteResult
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
@@ -141,6 +146,8 @@ class ListDetailViewModel @Inject constructor(
     private val barcodeProductRepository: BarcodeProductRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val reminderScheduler: ReminderScheduler,
+    private val authRepository: AuthRepository,
+    private val cloudSyncRepository: CloudSyncRepository,
     private val saveShoppingItemUseCase: SaveShoppingItemUseCase,
     private val renameShoppingListUseCase: RenameShoppingListUseCase,
     private val calculateListTotalsUseCase: CalculateListTotalsUseCase,
@@ -149,6 +156,25 @@ class ListDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     val listId: Long = savedStateHandle.get<Long>(ARG_LIST_ID) ?: 0L
+
+    val currentUser: StateFlow<AuthUser?> = authRepository.currentUser
+    val isSyncing: StateFlow<Boolean> = cloudSyncRepository.isSyncing
+
+    private val _coupleActionBusy = MutableStateFlow(false)
+    val coupleActionBusy: StateFlow<Boolean> = _coupleActionBusy.asStateFlow()
+    private val _coupleActionError = MutableStateFlow<String?>(null)
+    val coupleActionError: StateFlow<String?> = _coupleActionError.asStateFlow()
+
+    init {
+        if (listId > 0L) {
+            cloudSyncRepository.startObservingListItems(listId)
+        }
+    }
+
+    override fun onCleared() {
+        cloudSyncRepository.stopObservingListItems()
+        super.onCleared()
+    }
 
     private val searchQuery = MutableStateFlow("")
     private val autocompleteQuery = MutableStateFlow("")
@@ -327,10 +353,42 @@ class ListDetailViewModel @Inject constructor(
             when (val result = runDomainAction {
                 shoppingListRepository.updateDiscount(listId, discountCents.coerceAtLeast(0L))
             }) {
-                is AppResult.Success -> Unit
+                is AppResult.Success -> cloudSyncRepository.pushListChangesAsync(listId)
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }
+    }
+
+    fun activateCoupleMode(genericErrorMsg: String) {
+        viewModelScope.launch {
+            _coupleActionBusy.value = true
+            _coupleActionError.value = null
+            when (val res = cloudSyncRepository.enableCoupleMode(listId)) {
+                is CoupleInviteResult.Success -> Unit
+                CoupleInviteResult.NotSignedIn -> _coupleActionError.value = genericErrorMsg
+                is CoupleInviteResult.Error -> _coupleActionError.value = res.message ?: genericErrorMsg
+            }
+            _coupleActionBusy.value = false
+        }
+    }
+
+    suspend fun signInEmail(email: String, password: String): AuthActionResult =
+        authRepository.signInWithEmail(email, password)
+
+    suspend fun signUpEmail(name: String, email: String, password: String): AuthActionResult =
+        authRepository.signUpWithEmail(name, email, password)
+
+    suspend fun resetPassword(email: String): AuthActionResult =
+        authRepository.sendPasswordReset(email)
+
+    suspend fun signInGoogleToken(idToken: String): AuthActionResult =
+        authRepository.signInWithGoogleIdToken(idToken)
+
+    suspend fun syncAllListsNow(): Int =
+        cloudSyncRepository.syncAllLocalListsToCloud()
+
+    fun signOut() {
+        authRepository.signOut()
     }
 
     fun openPriceTimeline(productName: String) {
@@ -363,6 +421,7 @@ class ListDetailViewModel @Inject constructor(
             )
             when (res) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, res.data)
                     _events.send(ListDetailUiEvent.QuickItemAdded(entry.displayName))
                     evaluateBudgetAlert(extraDeltaCents = entry.lastPriceCents ?: 0L)
                 }
@@ -386,7 +445,10 @@ class ListDetailViewModel @Inject constructor(
                     rawNote = "",
                     photoPath = null
                 )
-                if (res is AppResult.Success) addedCount++
+                if (res is AppResult.Success) {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, res.data)
+                    addedCount++
+                }
             }
             if (addedCount > 0) {
                 _events.send(ListDetailUiEvent.BatchItemsImported(addedCount))
@@ -407,6 +469,7 @@ class ListDetailViewModel @Inject constructor(
             }
             when (val result = runDomainAction { shoppingListRepository.updateBudget(listId, budgetCents) }) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushListChangesAsync(listId)
                     lastAlertedBudgetTier = 0
                     evaluateBudgetAlert(budgetCentsOverride = budgetCents)
                 }
@@ -444,6 +507,7 @@ class ListDetailViewModel @Inject constructor(
             )
             when (result) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, result.data)
                     autocompleteQuery.value = ""
                     _events.send(ListDetailUiEvent.ItemSaved)
                     evaluateBudgetAlert(
@@ -535,6 +599,7 @@ class ListDetailViewModel @Inject constructor(
                 shoppingListRepository.updateItemQuantity(item.id, nextQty)
             }) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, item.id)
                     val oldSub = item.subtotalCents() ?: 0L
                     val newSub = item.copy(quantity = nextQty).subtotalCents() ?: 0L
                     val applies = !uiState.value.budgetUsesCheckedOnly || item.isChecked
@@ -554,6 +619,7 @@ class ListDetailViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = runDomainAction { shoppingListRepository.setItemChecked(item.id, newChecked) }) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, item.id)
                     _events.send(ListDetailUiEvent.ItemCheckedChanged(item, newChecked))
                     if (newChecked && remainingBefore == 1 && totalCount >= 2) {
                         _events.send(ListDetailUiEvent.ShoppingListCompleted)
@@ -578,9 +644,13 @@ class ListDetailViewModel @Inject constructor(
     }
 
     fun deleteItem(item: ShoppingItem) {
+        val cloudListId = uiState.value.list?.cloudId
         viewModelScope.launch {
             when (val result = runDomainAction { shoppingListRepository.deleteItem(item.id) }) {
-                is AppResult.Success -> _events.send(ListDetailUiEvent.ItemDeleted(item))
+                is AppResult.Success -> {
+                    cloudSyncRepository.pushItemDeleteAsync(cloudListId, item.cloudItemId)
+                    _events.send(ListDetailUiEvent.ItemDeleted(item))
+                }
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }
@@ -617,7 +687,7 @@ class ListDetailViewModel @Inject constructor(
     fun renameList(rawNewName: String) {
         viewModelScope.launch {
             when (val result = renameShoppingListUseCase(listId, rawNewName)) {
-                is AppResult.Success -> Unit
+                is AppResult.Success -> cloudSyncRepository.pushListChangesAsync(listId)
                 is AppResult.Error -> _events.send(ListDetailUiEvent.ShowError(result.error))
             }
         }
@@ -771,6 +841,7 @@ class ListDetailViewModel @Inject constructor(
                 )
             ) {
                 is AppResult.Success -> {
+                    cloudSyncRepository.pushItemUpsertAsync(listId, result.data)
                     _events.send(ListDetailUiEvent.QuickItemAdded(name))
                     evaluateBudgetAlert(extraDeltaCents = deltaCents)
                 }

@@ -32,6 +32,59 @@ interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists WHERE id = :listId")
     suspend fun getById(listId: Long): ShoppingListEntity?
 
+    @Query("SELECT * FROM shopping_lists WHERE cloud_id = :cloudId LIMIT 1")
+    suspend fun getByCloudId(cloudId: String): ShoppingListEntity?
+
+    @Query(
+        """
+        UPDATE shopping_lists
+        SET cloud_id = :cloudId,
+            invite_code = :inviteCode,
+            is_shared = :isShared,
+            members_summary = :membersSummary,
+            updated_at_epoch_ms = :updatedAt
+        WHERE id = :listId
+        """
+    )
+    suspend fun updateCloudMetadata(
+        listId: Long,
+        cloudId: String?,
+        inviteCode: String?,
+        isShared: Boolean,
+        membersSummary: String,
+        updatedAt: Long
+    )
+
+    @Query(
+        """
+        UPDATE shopping_lists
+        SET name = :name,
+            budget_cents = :budgetCents,
+            discount_cents = :discountCents,
+            supermarket_name = :supermarketName,
+            shopping_date_epoch_ms = :shoppingDateEpochMs,
+            is_archived = :isArchived,
+            invite_code = :inviteCode,
+            is_shared = :isShared,
+            members_summary = :membersSummary,
+            updated_at_epoch_ms = :updatedAt
+        WHERE id = :listId
+        """
+    )
+    suspend fun applyCloudListUpdate(
+        listId: Long,
+        name: String,
+        budgetCents: Long?,
+        discountCents: Long,
+        supermarketName: String?,
+        shoppingDateEpochMs: Long?,
+        isArchived: Boolean,
+        inviteCode: String?,
+        isShared: Boolean,
+        membersSummary: String,
+        updatedAt: Long
+    )
+
     @Query(
         """
         SELECT * FROM shopping_lists

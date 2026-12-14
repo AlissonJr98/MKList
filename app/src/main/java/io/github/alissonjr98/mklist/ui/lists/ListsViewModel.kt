@@ -5,11 +5,16 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.alissonjr98.mklist.R
 import io.github.alissonjr98.mklist.domain.model.AppResult
+import io.github.alissonjr98.mklist.domain.model.AuthActionResult
+import io.github.alissonjr98.mklist.domain.model.AuthUser
 import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
 import io.github.alissonjr98.mklist.domain.model.Supermarket
 import io.github.alissonjr98.mklist.domain.model.runDomainAction
+import io.github.alissonjr98.mklist.domain.repository.AuthRepository
+import io.github.alissonjr98.mklist.domain.repository.CloudSyncRepository
+import io.github.alissonjr98.mklist.domain.repository.JoinCoupleResult
 import io.github.alissonjr98.mklist.domain.repository.NearbySupermarketResult
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
@@ -46,6 +51,7 @@ sealed interface ListsUiEvent {
     data class ListDuplicated(val newListId: Long) : ListsUiEvent
     data class ListArchivedChanged(val listId: Long, val archived: Boolean) : ListsUiEvent
     data object ListDeleted : ListsUiEvent
+    data class JoinedSharedList(val listId: Long, val listName: String) : ListsUiEvent
     data class ShowError(val error: DomainError) : ListsUiEvent
 }
 
@@ -55,10 +61,20 @@ class ListsViewModel @Inject constructor(
     private val repository: ShoppingListRepository,
     private val supermarketRepository: SupermarketRepository,
     private val reminderScheduler: ReminderScheduler,
+    private val authRepository: AuthRepository,
+    private val cloudSyncRepository: CloudSyncRepository,
     private val createListUseCase: CreateShoppingListUseCase,
     private val renameListUseCase: RenameShoppingListUseCase,
     private val duplicateListUseCase: DuplicateShoppingListUseCase
 ) : ViewModel() {
+
+    val currentUser: StateFlow<AuthUser?> = authRepository.currentUser
+    val isSyncing: StateFlow<Boolean> = cloudSyncRepository.isSyncing
+
+    private val _joinCoupleBusy = MutableStateFlow(false)
+    val joinCoupleBusy: StateFlow<Boolean> = _joinCoupleBusy.asStateFlow()
+    private val _joinCoupleError = MutableStateFlow<String?>(null)
+    val joinCoupleError: StateFlow<String?> = _joinCoupleError.asStateFlow()
 
     private val selectedTab = MutableStateFlow(ListsTab.ACTIVE)
     private val _events = Channel<ListsUiEvent>(Channel.BUFFERED)
@@ -218,6 +234,51 @@ class ListsViewModel @Inject constructor(
                 is AppResult.Success -> _events.send(ListsUiEvent.ListDeleted)
                 is AppResult.Error -> _events.send(ListsUiEvent.ShowError(result.error))
             }
+        }
+    }
+
+    suspend fun signInEmail(email: String, password: String): AuthActionResult =
+        authRepository.signInWithEmail(email, password)
+
+    suspend fun signUpEmail(name: String, email: String, password: String): AuthActionResult =
+        authRepository.signUpWithEmail(name, email, password)
+
+    suspend fun resetPassword(email: String): AuthActionResult =
+        authRepository.sendPasswordReset(email)
+
+    suspend fun signInGoogleToken(idToken: String): AuthActionResult =
+        authRepository.signInWithGoogleIdToken(idToken)
+
+    suspend fun syncAllListsNow(): Int =
+        cloudSyncRepository.syncAllLocalListsToCloud()
+
+    fun signOut() {
+        authRepository.signOut()
+    }
+
+    fun clearJoinError() {
+        _joinCoupleError.value = null
+    }
+
+    fun joinCoupleList(code: String, invalidCodeMsg: String, genericErrMsg: String) {
+        viewModelScope.launch {
+            _joinCoupleBusy.value = true
+            _joinCoupleError.value = null
+            when (val res = cloudSyncRepository.joinByInviteCode(code)) {
+                is JoinCoupleResult.Success -> {
+                    _events.send(ListsUiEvent.JoinedSharedList(res.localListId, res.listName))
+                }
+                JoinCoupleResult.NotSignedIn -> {
+                    _joinCoupleError.value = genericErrMsg
+                }
+                JoinCoupleResult.InvalidOrExpiredCode -> {
+                    _joinCoupleError.value = invalidCodeMsg
+                }
+                is JoinCoupleResult.Error -> {
+                    _joinCoupleError.value = res.message ?: genericErrMsg
+                }
+            }
+            _joinCoupleBusy.value = false
         }
     }
 }

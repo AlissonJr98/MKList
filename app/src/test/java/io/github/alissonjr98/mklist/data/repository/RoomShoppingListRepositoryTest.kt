@@ -190,6 +190,65 @@ private class FakeShoppingListDao : ShoppingListDao {
     override suspend fun getById(listId: Long): ShoppingListEntity? =
         lists.value.firstOrNull { it.id == listId }
 
+    override suspend fun getByCloudId(cloudId: String): ShoppingListEntity? =
+        lists.value.firstOrNull { it.cloudId == cloudId }
+
+    override suspend fun updateCloudMetadata(
+        listId: Long,
+        cloudId: String?,
+        inviteCode: String?,
+        isShared: Boolean,
+        membersSummary: String,
+        updatedAt: Long
+    ) {
+        lists.value = lists.value.map {
+            if (it.id == listId) {
+                it.copy(
+                    cloudId = cloudId,
+                    inviteCode = inviteCode,
+                    isShared = isShared,
+                    membersSummary = membersSummary,
+                    updatedAtEpochMs = updatedAt
+                )
+            } else {
+                it
+            }
+        }
+    }
+
+    override suspend fun applyCloudListUpdate(
+        listId: Long,
+        name: String,
+        budgetCents: Long?,
+        discountCents: Long,
+        supermarketName: String?,
+        shoppingDateEpochMs: Long?,
+        isArchived: Boolean,
+        inviteCode: String?,
+        isShared: Boolean,
+        membersSummary: String,
+        updatedAt: Long
+    ) {
+        lists.value = lists.value.map {
+            if (it.id == listId) {
+                it.copy(
+                    name = name,
+                    budgetCents = budgetCents,
+                    discountCents = discountCents,
+                    supermarketName = supermarketName,
+                    shoppingDateEpochMs = shoppingDateEpochMs,
+                    isArchived = isArchived,
+                    inviteCode = inviteCode,
+                    isShared = isShared,
+                    membersSummary = membersSummary,
+                    updatedAtEpochMs = updatedAt
+                )
+            } else {
+                it
+            }
+        }
+    }
+
     override suspend fun getLatestBySupermarketName(supermarketName: String): ShoppingListEntity? =
         lists.value
             .filter { it.supermarketName?.trim()?.equals(supermarketName.trim(), ignoreCase = true) == true }
@@ -273,6 +332,24 @@ private class FakeShoppingItemDao(listDao: FakeShoppingListDao) : ShoppingItemDa
 
     override suspend fun getById(itemId: Long): ShoppingItemEntity? =
         items.value.firstOrNull { it.id == itemId }
+
+    override suspend fun getByCloudItemId(listId: Long, cloudItemId: String): ShoppingItemEntity? =
+        items.value.firstOrNull { it.listId == listId && it.cloudItemId == cloudItemId }
+
+    override suspend fun updateCloudItemId(itemId: Long, cloudItemId: String) {
+        items.value = items.value.map { if (it.id == itemId) it.copy(cloudItemId = cloudItemId) else it }
+    }
+
+    override suspend fun setCheckedWithAuthor(
+        itemId: Long,
+        checked: Boolean,
+        checkedByName: String?,
+        updatedAt: Long
+    ) {
+        items.value = items.value.map {
+            if (it.id == itemId) it.copy(isChecked = checked, checkedByName = checkedByName, updatedAtEpochMs = updatedAt) else it
+        }
+    }
 
     override suspend fun getMaxSortOrder(listId: Long): Int =
         items.value.filter { it.listId == listId }.maxOfOrNull { it.sortOrder } ?: -1

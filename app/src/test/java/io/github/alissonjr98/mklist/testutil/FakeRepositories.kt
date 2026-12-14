@@ -1,6 +1,8 @@
 package io.github.alissonjr98.mklist.testutil
 
 import io.github.alissonjr98.mklist.domain.model.AppLanguage
+import io.github.alissonjr98.mklist.domain.model.AuthActionResult
+import io.github.alissonjr98.mklist.domain.model.AuthUser
 import io.github.alissonjr98.mklist.domain.model.BarcodeProduct
 import io.github.alissonjr98.mklist.domain.model.ItemHistoryEntry
 import io.github.alissonjr98.mklist.domain.model.PriceComparison
@@ -14,9 +16,13 @@ import io.github.alissonjr98.mklist.domain.model.Supermarket
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.model.ThemeMode
 import io.github.alissonjr98.mklist.domain.model.UserPreferences
+import io.github.alissonjr98.mklist.domain.repository.AuthRepository
 import io.github.alissonjr98.mklist.domain.repository.BarcodeLookupResult
 import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
+import io.github.alissonjr98.mklist.domain.repository.CloudSyncRepository
+import io.github.alissonjr98.mklist.domain.repository.CoupleInviteResult
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
+import io.github.alissonjr98.mklist.domain.repository.JoinCoupleResult
 import io.github.alissonjr98.mklist.domain.repository.NearbySupermarketResult
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
@@ -24,6 +30,7 @@ import io.github.alissonjr98.mklist.domain.repository.SupermarketRepository
 import io.github.alissonjr98.mklist.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
@@ -364,4 +371,50 @@ class FakeBarcodeProductRepository : BarcodeProductRepository {
     override suspend fun saveBarcodeProduct(product: BarcodeProduct) {
         products[product.barcode] = product
     }
+}
+
+class FakeAuthRepository : AuthRepository {
+    private val _user = MutableStateFlow<AuthUser?>(null)
+    override val currentUser: StateFlow<AuthUser?> = _user
+
+    override suspend fun signInWithEmail(email: String, password: String): AuthActionResult {
+        val u = AuthUser(uid = "uid_1", displayName = "Alisson", email = email)
+        _user.value = u
+        return AuthActionResult.Success(u)
+    }
+
+    override suspend fun signUpWithEmail(displayName: String, email: String, password: String): AuthActionResult {
+        val u = AuthUser(uid = "uid_1", displayName = displayName, email = email)
+        _user.value = u
+        return AuthActionResult.Success(u)
+    }
+
+    override suspend fun sendPasswordReset(email: String): AuthActionResult =
+        AuthActionResult.Success(null)
+
+    override suspend fun signInWithGoogleIdToken(idToken: String): AuthActionResult {
+        val u = AuthUser(uid = "uid_g", displayName = "Alisson", email = "alisson@example.com")
+        _user.value = u
+        return AuthActionResult.Success(u)
+    }
+
+    override fun signOut() {
+        _user.value = null
+    }
+}
+
+class FakeCloudSyncRepository : CloudSyncRepository {
+    override val isSyncing: StateFlow<Boolean> = MutableStateFlow(false)
+    override fun startObservingUserLists() = Unit
+    override fun stopObserving() = Unit
+    override fun startObservingListItems(localListId: Long) = Unit
+    override fun stopObservingListItems() = Unit
+    override suspend fun enableCoupleMode(localListId: Long): CoupleInviteResult =
+        CoupleInviteResult.Success("MK7K9P", "cloud_1")
+    override suspend fun joinByInviteCode(rawCode: String): JoinCoupleResult =
+        JoinCoupleResult.InvalidOrExpiredCode
+    override suspend fun syncAllLocalListsToCloud(): Int = 0
+    override fun pushListChangesAsync(localListId: Long) = Unit
+    override fun pushItemUpsertAsync(localListId: Long, localItemId: Long) = Unit
+    override fun pushItemDeleteAsync(cloudListId: String?, cloudItemId: String?) = Unit
 }

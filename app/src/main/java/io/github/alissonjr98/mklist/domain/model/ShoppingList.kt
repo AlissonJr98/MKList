@@ -9,6 +9,10 @@ data class ShoppingList(
     val discountCents: Long = 0L,
     val supermarketName: String? = null,
     val shoppingDateEpochMs: Long? = null,
+    val cloudId: String? = null,
+    val inviteCode: String? = null,
+    val isShared: Boolean = false,
+    val membersSummary: String = "",
     val reminderAtEpochMs: Long? = null,
     val createdAtEpochMs: Long = 0L,
     val updatedAtEpochMs: Long = 0L

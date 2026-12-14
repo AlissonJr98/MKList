@@ -20,6 +20,7 @@
   <p>Listas, itens, preços, histórico de compras, fotos de itens, supermercados salvos, códigos de barras escaneados, lembretes e preferências ficam salvos exclusivamente no armazenamento local do seu aparelho Android.</p>
   <h2>Recursos opcionais que usam rede (HTTPS)</h2>
   <ul>
+    <li><strong>Conta e Modo Casal (opcional — Firebase Authentication &amp; Cloud Firestore):</strong> você pode usar o MKlist 100% offline sem criar conta. Se optar por entrar com Google ou e-mail/senha, seu nome, e-mail e listas sincronizadas ficam protegidos no Cloud Firestore com regras de acesso restritas apenas a você e aos membros que você convidar via código no Modo Casal.</li>
     <li><strong>Localizar supermercados próximos (opcional):</strong> somente quando você toca em <em>"Localizar supermercado via GPS"</em>, sua coordenada atual é consultada sob demanda (nunca em segundo plano) para buscar nomes de mercados próximos na base aberta <strong>OpenStreetMap (Overpass API)</strong>.</li>
     <li><strong>Leitor de código de barras (opcional):</strong> quando um código ainda não está na memória local do aparelho, apenas o número do código de barras é consultado via HTTPS nas bases abertas <strong>Open Food Facts</strong> e <strong>Open Products Facts</strong> para obter nome, categoria e foto pública do produto.</li>
     <li><strong>Atualizações (somente variante GitHub):</strong> verifica novas versões oficiais via HTTPS com checagem de integridade SHA-256, sem enviar dados do usuário.</li>
@@ -38,6 +39,7 @@
   <p>Lists, items, prices, purchase history, item photos, saved supermarkets, scanned barcode caches, reminders, and settings are stored exclusively on your Android device.</p>
   <h2>Optional HTTPS features</h2>
   <ul>
+    <li><strong>Account &amp; Live Couple Mode (optional — Firebase Authentication &amp; Cloud Firestore):</strong> MKlist works 100% offline without an account. If you choose to sign in with Google or email/password, your display name, email, and synced lists are stored in Cloud Firestore protected by security rules restricting access solely to you and partners you invite via a 6-character Couple Mode code.</li>
     <li><strong>Find nearby supermarkets (optional):</strong> only when you tap <em>"Find supermarket via GPS"</em>, your current location is read on-demand (never in the background) to query nearby supermarket names from the open <strong>OpenStreetMap (Overpass API)</strong>.</li>
     <li><strong>Barcode lookup (optional):</strong> if a scanned barcode is not yet cached locally, only the barcode digits are sent via HTTPS to the open <strong>Open Food Facts</strong> and <strong>Open Products Facts</strong> databases to retrieve public product details and thumbnails.</li>
     <li><strong>Updates (GitHub edition only):</strong> checks official releases over HTTPS with SHA-256 integrity verification, without transmitting user data.</li>
