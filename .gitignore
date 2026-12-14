@@ -21,7 +21,6 @@
 *.pem
 keystore.properties
 signing.properties
-google-services.json
 service-account*.json
 
 # Logs e arquivos temporarios
