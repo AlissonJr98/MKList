@@ -58,6 +58,15 @@ data class ShoppingItemEntity(
     @ColumnInfo(name = "sort_order")
     val sortOrder: Int = 0,
 
+    @ColumnInfo(name = "cloud_item_id")
+    val cloudItemId: String? = null,
+
+    @ColumnInfo(name = "added_by_name")
+    val addedByName: String? = null,
+
+    @ColumnInfo(name = "checked_by_name")
+    val checkedByName: String? = null,
+
     @ColumnInfo(name = "created_at_epoch_ms")
     val createdAtEpochMs: Long,
 

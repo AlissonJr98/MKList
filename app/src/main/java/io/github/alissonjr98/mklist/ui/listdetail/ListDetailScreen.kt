@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.Mic
@@ -109,6 +110,7 @@ import io.github.alissonjr98.mklist.domain.model.ShoppingItem
 import io.github.alissonjr98.mklist.domain.model.TextNormalizer
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.ListTotals
+import io.github.alissonjr98.mklist.ui.account.AccountAuthDialog
 import io.github.alissonjr98.mklist.ui.components.EmptyState
 import io.github.alissonjr98.mklist.ui.components.Formatters
 import io.github.alissonjr98.mklist.ui.components.ItemThumbnail
@@ -128,6 +130,10 @@ fun ListDetailScreen(
     viewModel: ListDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val coupleActionBusy by viewModel.coupleActionBusy.collectAsStateWithLifecycle()
+    val coupleActionError by viewModel.coupleActionError.collectAsStateWithLifecycle()
     val isLookingUpBarcode by viewModel.isLookingUpBarcode.collectAsStateWithLifecycle()
     val scannedProductPrompt by viewModel.scannedProductPrompt.collectAsStateWithLifecycle()
     val priceTimelineState by viewModel.priceTimelineState.collectAsStateWithLifecycle()
@@ -167,6 +173,8 @@ fun ListDetailScreen(
     var showSmartImportDialog by remember { mutableStateOf(false) }
     var launchVoiceImmediately by remember { mutableStateOf(false) }
     var showCompletedDialog by remember { mutableStateOf(false) }
+    var showCoupleDialog by remember { mutableStateOf(false) }
+    var showAccountDialog by remember { mutableStateOf(false) }
 
     val existingNormalizedNames = remember(uiState.allItems) {
         uiState.allItems.map { TextNormalizer.normalizeItemName(it.name) }.toSet()
@@ -352,6 +360,24 @@ fun ListDetailScreen(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false }
                             ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.couple_mode_menu_item)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Favorite,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        if (currentUser == null) {
+                                            showAccountDialog = true
+                                        } else {
+                                            showCoupleDialog = true
+                                        }
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.budget_menu_item)) },
                                     leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
@@ -553,6 +579,50 @@ fun ListDetailScreen(
             }
 
             if (!uiState.isLoading && !uiState.notFound && !isReorderMode) {
+                uiState.list?.takeIf { it.isShared }?.let { sharedList ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .clickable {
+                                if (currentUser == null) showAccountDialog = true else showCoupleDialog = true
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.couple_mode_live_banner,
+                                    sharedList.membersSummary.ifBlank { stringResource(R.string.couple_mode_title) }
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            sharedList.inviteCode?.let { code ->
+                                Text(
+                                    text = code,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                        }
+                    }
+                }
                 BudgetSummaryCard(
                     budgetCents = uiState.budgetCents,
                     spentCents = uiState.budgetSpentCents,
@@ -792,6 +862,34 @@ fun ListDetailScreen(
             productName = timeline.productName,
             records = timeline.records,
             onDismiss = { viewModel.dismissPriceTimeline() }
+        )
+    }
+
+    if (showCoupleDialog && uiState.list != null) {
+        CoupleModeShareDialog(
+            listName = uiState.list!!.name,
+            inviteCode = uiState.list!!.inviteCode,
+            membersSummary = uiState.list!!.membersSummary,
+            isLoading = coupleActionBusy,
+            errorMessage = coupleActionError,
+            onActivateCoupleMode = {
+                viewModel.activateCoupleMode(resources.getString(R.string.couple_mode_error))
+            },
+            onDismiss = { showCoupleDialog = false }
+        )
+    }
+
+    if (showAccountDialog) {
+        AccountAuthDialog(
+            currentUser = currentUser,
+            isSyncing = isSyncing,
+            onSignInEmail = viewModel::signInEmail,
+            onSignUpEmail = viewModel::signUpEmail,
+            onResetPassword = viewModel::resetPassword,
+            onSignInGoogleToken = viewModel::signInGoogleToken,
+            onSyncAllNow = viewModel::syncAllListsNow,
+            onSignOut = viewModel::signOut,
+            onDismiss = { showAccountDialog = false }
         )
     }
 
@@ -1114,6 +1212,22 @@ private fun ShoppingItemCard(
                         text = item.note,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                val authorBadge = when {
+                    item.isChecked && !item.checkedByName.isNullOrBlank() ->
+                        stringResource(R.string.couple_item_checked_by, item.checkedByName)
+                    !item.addedByName.isNullOrBlank() ->
+                        stringResource(R.string.couple_item_added_by, item.addedByName)
+                    else -> null
+                }
+                if (authorBadge != null) {
+                    Text(
+                        text = authorBadge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

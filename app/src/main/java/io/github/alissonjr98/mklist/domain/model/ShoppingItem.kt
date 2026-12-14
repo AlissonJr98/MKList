@@ -14,6 +14,9 @@ data class ShoppingItem(
     val photoPath: String? = null,
     val isChecked: Boolean = false,
     val sortOrder: Int = 0,
+    val cloudItemId: String? = null,
+    val addedByName: String? = null,
+    val checkedByName: String? = null,
     val createdAtEpochMs: Long = 0L,
     val updatedAtEpochMs: Long = 0L
 ) {

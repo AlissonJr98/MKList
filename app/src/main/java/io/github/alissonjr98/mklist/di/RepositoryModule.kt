@@ -5,6 +5,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.alissonjr98.mklist.data.barcode.OpenFoodFactsBarcodeRepository
+import io.github.alissonjr98.mklist.data.firebase.FirebaseAuthRepository
+import io.github.alissonjr98.mklist.data.firebase.FirestoreCloudSyncManager
 import io.github.alissonjr98.mklist.data.local.datastore.DataStoreUserPreferencesRepository
 import io.github.alissonjr98.mklist.data.local.db.RoomTransactionRunner
 import io.github.alissonjr98.mklist.data.local.db.TransactionRunner
@@ -13,7 +15,9 @@ import io.github.alissonjr98.mklist.data.repository.RoomHistoryRepository
 import io.github.alissonjr98.mklist.data.repository.RoomShoppingListRepository
 import io.github.alissonjr98.mklist.data.repository.RoomSupermarketRepository
 import io.github.alissonjr98.mklist.data.repository.SystemTimeProvider
+import io.github.alissonjr98.mklist.domain.repository.AuthRepository
 import io.github.alissonjr98.mklist.domain.repository.BarcodeProductRepository
+import io.github.alissonjr98.mklist.domain.repository.CloudSyncRepository
 import io.github.alissonjr98.mklist.domain.repository.HistoryRepository
 import io.github.alissonjr98.mklist.domain.repository.ReminderScheduler
 import io.github.alissonjr98.mklist.domain.repository.ShoppingListRepository
@@ -81,4 +85,16 @@ abstract class RepositoryModule {
     abstract fun bindWidgetRefresher(
         impl: AndroidWidgetRefresher
     ): WidgetRefresher
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(
+        impl: FirebaseAuthRepository
+    ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCloudSyncRepository(
+        impl: FirestoreCloudSyncManager
+    ): CloudSyncRepository
 }

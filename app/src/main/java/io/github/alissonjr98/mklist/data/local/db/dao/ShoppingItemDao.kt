@@ -29,6 +29,15 @@ interface ShoppingItemDao {
     @Query("SELECT * FROM shopping_items WHERE id = :itemId")
     suspend fun getById(itemId: Long): ShoppingItemEntity?
 
+    @Query("SELECT * FROM shopping_items WHERE list_id = :listId AND cloud_item_id = :cloudItemId LIMIT 1")
+    suspend fun getByCloudItemId(listId: Long, cloudItemId: String): ShoppingItemEntity?
+
+    @Query("UPDATE shopping_items SET cloud_item_id = :cloudItemId WHERE id = :itemId")
+    suspend fun updateCloudItemId(itemId: Long, cloudItemId: String)
+
+    @Query("UPDATE shopping_items SET is_checked = :checked, checked_by_name = :checkedByName, updated_at_epoch_ms = :updatedAt WHERE id = :itemId")
+    suspend fun setCheckedWithAuthor(itemId: Long, checked: Boolean, checkedByName: String?, updatedAt: Long)
+
     @Query("SELECT COALESCE(MAX(sort_order), -1) FROM shopping_items WHERE list_id = :listId")
     suspend fun getMaxSortOrder(listId: Long): Int
 

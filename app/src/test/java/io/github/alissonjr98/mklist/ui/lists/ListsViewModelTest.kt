@@ -4,6 +4,8 @@ import io.github.alissonjr98.mklist.domain.model.DomainError
 import io.github.alissonjr98.mklist.domain.usecase.CreateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.DuplicateShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
+import io.github.alissonjr98.mklist.testutil.FakeAuthRepository
+import io.github.alissonjr98.mklist.testutil.FakeCloudSyncRepository
 import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
 import io.github.alissonjr98.mklist.testutil.FakeSupermarketRepository
@@ -39,6 +41,8 @@ class ListsViewModelTest {
             repository = repository,
             supermarketRepository = supermarketRepository,
             reminderScheduler = reminderScheduler,
+            authRepository = FakeAuthRepository(),
+            cloudSyncRepository = FakeCloudSyncRepository(),
             createListUseCase = CreateShoppingListUseCase(repository),
             renameListUseCase = RenameShoppingListUseCase(repository),
             duplicateListUseCase = DuplicateShoppingListUseCase(repository)

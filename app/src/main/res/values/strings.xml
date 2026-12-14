@@ -418,4 +418,55 @@
     <string name="widget_empty_list_subtitle">Lista vazia — toque para adicionar itens</string>
     <string name="widget_all_done_subtitle">Tudo comprado! 🎉</string>
     <string name="widget_pending_subtitle">%1$d de %2$d itens restantes</string>
+
+    <!-- Conta Firebase + Nuvem + Modo Casal (v1.4.0) -->
+    <string name="account_sign_in_title">Conta e Nuvem</string>
+    <string name="account_signed_in_title">Sua conta MKlist</string>
+    <string name="account_optional_subtitle">O login é opcional. Entre com Google ou e-mail para salvar suas listas na nuvem e usar o Modo Casal ao vivo.</string>
+    <string name="account_google_button">Continuar com Google</string>
+    <string name="account_or_email">ou com e-mail</string>
+    <string name="account_tab_login">Entrar</string>
+    <string name="account_tab_signup">Criar conta</string>
+    <string name="account_name_label">Seu nome</string>
+    <string name="account_email_label">E-mail</string>
+    <string name="account_password_label">Senha (mín. 6 caracteres)</string>
+    <string name="account_login_button">Entrar</string>
+    <string name="account_create_button">Criar conta</string>
+    <string name="account_forgot_password">Esqueci minha senha</string>
+    <string name="account_reset_sent">Enviamos um link de redefinição para seu e-mail.</string>
+    <string name="account_sync_now_button">Sincronizar todas as listas na nuvem</string>
+    <string name="account_sync_done">%1$d listas sincronizadas na nuvem!</string>
+    <string name="account_sign_out_button">Sair da conta</string>
+
+    <string name="auth_error_invalid_email">Digite um e-mail válido.</string>
+    <string name="auth_error_invalid_credentials">E-mail ou senha incorretos.</string>
+    <string name="auth_error_email_in_use">Este e-mail já possui uma conta.</string>
+    <string name="auth_error_weak_password">A senha precisa ter pelo menos 6 caracteres.</string>
+    <string name="auth_error_network">Sem conexão com a internet. Tente novamente.</string>
+    <string name="auth_error_google_not_configured">Ative o provedor Google no Firebase Console para entrar com Google (ou entre com e-mail e senha).</string>
+    <string name="auth_error_cancelled">Login cancelado.</string>
+    <string name="auth_error_unknown">Não foi possível concluir o login. Tente novamente.</string>
+
+    <string name="couple_mode_menu_item">Modo Casal ao vivo</string>
+    <string name="couple_mode_title">Modo Casal ao vivo</string>
+    <string name="couple_mode_subtitle">Compartilhe esta lista em tempo real. Os dois veem ao vivo o que foi adicionado, quem marcou no carrinho e o orçamento atualizando juntos!</string>
+    <string name="couple_mode_members">Participantes: %1$s</string>
+    <string name="couple_mode_code_label">Código de convite (válido por 30 dias)</string>
+    <string name="couple_mode_copy">Copiar</string>
+    <string name="couple_mode_copied">Copiado!</string>
+    <string name="couple_mode_send">Enviar</string>
+    <string name="couple_mode_share_text">Vamos fazer compras juntos no MKlist! Abra o app, toque em "Entrar com código" e digite: %2$s (Lista: %1$s)</string>
+    <string name="couple_mode_generate_button">Ativar Modo Casal e gerar código</string>
+    <string name="couple_mode_live_banner">Modo Casal ao vivo • %1$s</string>
+    <string name="couple_mode_error">Não foi possível ativar o Modo Casal agora. Verifique sua conexão.</string>
+
+    <string name="couple_join_title">Entrar em lista do casal</string>
+    <string name="couple_join_subtitle">Digite o código de 6 caracteres gerado no celular do seu parceiro(a) para acompanhar a lista ao vivo.</string>
+    <string name="couple_join_code_label">Código de convite</string>
+    <string name="couple_join_confirm">Entrar ao vivo</string>
+    <string name="couple_join_invalid_code">Código inválido ou expirado. Confira as 6 letras/números.</string>
+    <string name="couple_join_error">Não foi possível entrar na lista agora. Tente novamente.</string>
+
+    <string name="couple_item_added_by">Adicionado por %1$s</string>
+    <string name="couple_item_checked_by">No carrinho por %1$s</string>
 </resources>

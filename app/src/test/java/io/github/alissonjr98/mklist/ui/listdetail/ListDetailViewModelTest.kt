@@ -12,7 +12,9 @@ import io.github.alissonjr98.mklist.domain.usecase.CalculateListTotalsUseCase
 import io.github.alissonjr98.mklist.domain.usecase.FormatShareListTextUseCase
 import io.github.alissonjr98.mklist.domain.usecase.RenameShoppingListUseCase
 import io.github.alissonjr98.mklist.domain.usecase.SaveShoppingItemUseCase
+import io.github.alissonjr98.mklist.testutil.FakeAuthRepository
 import io.github.alissonjr98.mklist.testutil.FakeBarcodeProductRepository
+import io.github.alissonjr98.mklist.testutil.FakeCloudSyncRepository
 import io.github.alissonjr98.mklist.testutil.FakeHistoryRepository
 import io.github.alissonjr98.mklist.testutil.FakeReminderScheduler
 import io.github.alissonjr98.mklist.testutil.FakeShoppingListRepository
@@ -61,6 +63,8 @@ class ListDetailViewModelTest {
             barcodeProductRepository = barcodeRepo,
             userPreferencesRepository = prefsRepo,
             reminderScheduler = reminderScheduler,
+            authRepository = FakeAuthRepository(),
+            cloudSyncRepository = FakeCloudSyncRepository(),
             saveShoppingItemUseCase = SaveShoppingItemUseCase(listRepo),
             renameShoppingListUseCase = RenameShoppingListUseCase(listRepo),
             calculateListTotalsUseCase = calc,

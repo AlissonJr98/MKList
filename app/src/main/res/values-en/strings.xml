@@ -418,4 +418,55 @@
     <string name="widget_empty_list_subtitle">Empty list — tap to add items</string>
     <string name="widget_all_done_subtitle">All done! 🎉</string>
     <string name="widget_pending_subtitle">%1$d of %2$d items remaining</string>
+
+    <!-- Firebase Account + Cloud Sync + Couple Mode (v1.4.0) -->
+    <string name="account_sign_in_title">Account &amp; Cloud</string>
+    <string name="account_signed_in_title">Your MKlist account</string>
+    <string name="account_optional_subtitle">Sign-in is optional. Sign in with Google or email to back up your lists in the cloud and use live Couple Mode.</string>
+    <string name="account_google_button">Continue with Google</string>
+    <string name="account_or_email">or with email</string>
+    <string name="account_tab_login">Sign in</string>
+    <string name="account_tab_signup">Create account</string>
+    <string name="account_name_label">Your name</string>
+    <string name="account_email_label">Email</string>
+    <string name="account_password_label">Password (min. 6 chars)</string>
+    <string name="account_login_button">Sign in</string>
+    <string name="account_create_button">Create account</string>
+    <string name="account_forgot_password">Forgot password</string>
+    <string name="account_reset_sent">We sent a password reset link to your email.</string>
+    <string name="account_sync_now_button">Sync all lists to cloud</string>
+    <string name="account_sync_done">%1$d lists synced to the cloud!</string>
+    <string name="account_sign_out_button">Sign out</string>
+
+    <string name="auth_error_invalid_email">Enter a valid email address.</string>
+    <string name="auth_error_invalid_credentials">Incorrect email or password.</string>
+    <string name="auth_error_email_in_use">This email already has an account.</string>
+    <string name="auth_error_weak_password">Password must be at least 6 characters.</string>
+    <string name="auth_error_network">No internet connection. Please try again.</string>
+    <string name="auth_error_google_not_configured">Enable Google Sign-In in Firebase Console to sign in with Google (or use email and password).</string>
+    <string name="auth_error_cancelled">Sign-in cancelled.</string>
+    <string name="auth_error_unknown">Could not complete sign-in. Please try again.</string>
+
+    <string name="couple_mode_menu_item">Live Couple Mode</string>
+    <string name="couple_mode_title">Live Couple Mode</string>
+    <string name="couple_mode_subtitle">Share this list in real time. Both partners see live item additions, who checked what into the cart, and the shared budget updating together!</string>
+    <string name="couple_mode_members">Members: %1$s</string>
+    <string name="couple_mode_code_label">Invite code (valid for 30 days)</string>
+    <string name="couple_mode_copy">Copy</string>
+    <string name="couple_mode_copied">Copied!</string>
+    <string name="couple_mode_send">Send</string>
+    <string name="couple_mode_share_text">Let\'s shop together on MKlist! Open the app, tap "Join shared list" and enter code: %2$s (List: %1$s)</string>
+    <string name="couple_mode_generate_button">Enable Couple Mode &amp; generate code</string>
+    <string name="couple_mode_live_banner">Live Couple Mode • %1$s</string>
+    <string name="couple_mode_error">Could not enable Couple Mode right now. Check your connection.</string>
+
+    <string name="couple_join_title">Join couple list</string>
+    <string name="couple_join_subtitle">Enter the 6-character code generated on your partner\'s phone to sync this list live.</string>
+    <string name="couple_join_code_label">Invite code</string>
+    <string name="couple_join_confirm">Join live</string>
+    <string name="couple_join_invalid_code">Invalid or expired code. Double-check the 6 characters.</string>
+    <string name="couple_join_error">Could not join the list right now. Please try again.</string>
+
+    <string name="couple_item_added_by">Added by %1$s</string>
+    <string name="couple_item_checked_by">In cart by %1$s</string>
 </resources>

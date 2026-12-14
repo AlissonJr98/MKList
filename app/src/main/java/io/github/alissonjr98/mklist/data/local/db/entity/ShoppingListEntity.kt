@@ -38,6 +38,18 @@ data class ShoppingListEntity(
     @ColumnInfo(name = "shopping_date_epoch_ms")
     val shoppingDateEpochMs: Long? = null,
 
+    @ColumnInfo(name = "cloud_id")
+    val cloudId: String? = null,
+
+    @ColumnInfo(name = "invite_code")
+    val inviteCode: String? = null,
+
+    @ColumnInfo(name = "is_shared")
+    val isShared: Boolean = false,
+
+    @ColumnInfo(name = "members_summary")
+    val membersSummary: String = "",
+
     @ColumnInfo(name = "reminder_at_epoch_ms")
     val reminderAtEpochMs: Long? = null,
 

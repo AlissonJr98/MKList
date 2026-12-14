@@ -41,6 +41,14 @@
 -dontwarn com.google.mlkit.**
 -dontwarn com.google.android.libraries.barhopper.**
 
+# Firebase Auth + Cloud Firestore + Credential Manager (Google Sign-In)
+-keep class com.google.firebase.auth.** { *; }
+-keep class com.google.firebase.firestore.** { *; }
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-dontwarn com.google.firebase.**
+-dontwarn io.grpc.**
+
 # Remove logs de debug no build release
 -assumenosideeffects class android.util.Log {
     public static int d(...);

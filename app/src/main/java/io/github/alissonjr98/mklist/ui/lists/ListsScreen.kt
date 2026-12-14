@@ -18,11 +18,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -74,9 +78,11 @@ import io.github.alissonjr98.mklist.domain.model.AppResult
 import io.github.alissonjr98.mklist.domain.model.ShoppingList
 import io.github.alissonjr98.mklist.domain.model.ShoppingListSummary
 import io.github.alissonjr98.mklist.domain.usecase.InputValidators
+import io.github.alissonjr98.mklist.ui.account.AccountAuthDialog
 import io.github.alissonjr98.mklist.ui.components.EmptyState
 import io.github.alissonjr98.mklist.ui.components.Formatters
 import io.github.alissonjr98.mklist.ui.components.toLocalizedMessage
+import io.github.alissonjr98.mklist.ui.listdetail.JoinCoupleListDialog
 import io.github.alissonjr98.mklist.ui.theme.LocalIsDarkTheme
 import io.github.alissonjr98.mklist.ui.theme.SuccessGreenDark
 import io.github.alissonjr98.mklist.ui.theme.SuccessGreenLight
@@ -99,12 +105,18 @@ fun ListsScreen(
     viewModel: ListsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val joinCoupleBusy by viewModel.joinCoupleBusy.collectAsStateWithLifecycle()
+    val joinCoupleError by viewModel.joinCoupleError.collectAsStateWithLifecycle()
     val recentSupermarkets by viewModel.recentSupermarkets.collectAsStateWithLifecycle()
     val gpsState by viewModel.gpsState.collectAsStateWithLifecycle()
     val previousListForMarket by viewModel.previousListForMarket.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var activeDialog by remember { mutableStateOf<ListDialogState?>(null) }
+    var showAccountDialog by remember { mutableStateOf(false) }
+    var showJoinCoupleDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -128,6 +140,10 @@ fun ListsScreen(
                         resources.getString(R.string.lists_snackbar_deleted)
                     )
                 }
+                is ListsUiEvent.JoinedSharedList -> {
+                    showJoinCoupleDialog = false
+                    onOpenList(event.listId)
+                }
                 is ListsUiEvent.ShowError -> {
                     snackbarHostState.showSnackbar(event.error.toLocalizedMessage(resources))
                 }
@@ -140,6 +156,28 @@ fun ListsScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton(
+                        onClick = {
+                            if (currentUser == null) {
+                                showAccountDialog = true
+                            } else {
+                                viewModel.clearJoinError()
+                                showJoinCoupleDialog = true
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.GroupAdd,
+                            contentDescription = stringResource(R.string.couple_join_title)
+                        )
+                    }
+                    IconButton(onClick = { showAccountDialog = true }) {
+                        Icon(
+                            imageVector = if (currentUser != null) Icons.Rounded.CloudDone else Icons.Rounded.AccountCircle,
+                            contentDescription = stringResource(R.string.account_sign_in_title),
+                            tint = if (currentUser != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     IconButton(onClick = onOpenHistory) {
                         Icon(
                             imageVector = Icons.Rounded.History,
@@ -327,6 +365,35 @@ fun ListsScreen(
         }
         null -> Unit
     }
+
+    if (showAccountDialog) {
+        AccountAuthDialog(
+            currentUser = currentUser,
+            isSyncing = isSyncing,
+            onSignInEmail = viewModel::signInEmail,
+            onSignUpEmail = viewModel::signUpEmail,
+            onResetPassword = viewModel::resetPassword,
+            onSignInGoogleToken = viewModel::signInGoogleToken,
+            onSyncAllNow = viewModel::syncAllListsNow,
+            onSignOut = viewModel::signOut,
+            onDismiss = { showAccountDialog = false }
+        )
+    }
+
+    if (showJoinCoupleDialog) {
+        JoinCoupleListDialog(
+            isLoading = joinCoupleBusy,
+            errorMessage = joinCoupleError,
+            onJoin = { code ->
+                viewModel.joinCoupleList(
+                    code = code,
+                    invalidCodeMsg = resources.getString(R.string.couple_join_invalid_code),
+                    genericErrMsg = resources.getString(R.string.couple_join_error)
+                )
+            },
+            onDismiss = { showJoinCoupleDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -362,7 +429,14 @@ private fun ShoppingListCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        if (!summary.list.supermarketName.isNullOrBlank()) {
+                        if (summary.list.isShared) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = stringResource(R.string.couple_mode_title),
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        } else if (!summary.list.supermarketName.isNullOrBlank()) {
                             Icon(
                                 imageVector = Icons.Rounded.Storefront,
                                 contentDescription = null,

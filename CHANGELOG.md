@@ -4,6 +4,14 @@ Todas as mudanças relevantes do **MKlist** serão documentadas neste arquivo.
 
 O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] - 2026-12-13
+### Adicionado
+- **Conta opcional com Firebase Authentication:** login com **Google (Credential Manager)** ou **E-mail e Senha** (com criar conta e redefinir senha), mantendo 100% do uso offline para quem preferir não criar conta.
+- **Sincronização na Nuvem com Cloud Firestore (cache offline):** salve e sincronize suas listas, preços, orçamento e descontos no projeto Firebase `mklist-651f7`.
+- **Modo Casal ao Vivo (tempo real) com código de convite de 6 caracteres:** ative em qualquer lista, envie o código pelo WhatsApp e acompanhe ao vivo nos dois celulares o que foi adicionado/editado, **quem adicionou ou colocou no carrinho**, e o **total + orçamento** atualizando juntos!
+- **Firestore Security Rules (`firestore.rules`):** regras de segurança publicadas no Firebase garantindo isolamento de perfis, acesso restrito aos membros da lista e validação de códigos de convite sem listagem pública.
+- **Migração segura Room `v4 → v5`:** metadados de nuvem e autoria preservando 100% dos dados existentes.
+
 ## [1.3.0] - 2026-12-13
 ### Adicionado
 - **Painel "Meus Gastos & Inflação Pessoal"** na nova aba **Análises** do Histórico: KPIs do mês e acumulado, gráfico de barras dos últimos 6 meses, distribuição por corredor, ranking de supermercados mais baratos e lista dos produtos que mais subiram ou baixaram de preço.
